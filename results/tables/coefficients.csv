@@ -1,0 +1,11 @@
+Feature,Coefficient
+categorical__Health_condition_Good,-6.177503609686421
+categorical__Health_condition_Normal,-3.9306215457522202
+categorical__Relationship_status_In a Relationship,-2.1642179504472834
+categorical__Marital_status_Married,-1.4739693126592825
+categorical__Family_background_Rich class,-1.398052710865236
+categorical__friend_circle_No,0.761487948037366
+categorical__Health_condition_Abnormal,1.1638214241330687
+categorical__Marital_status_Unmarried,1.499660114165959
+categorical__Relationship_status_Single,2.6616966506122144
+categorical__Health_condition_Critical,8.924012877498606

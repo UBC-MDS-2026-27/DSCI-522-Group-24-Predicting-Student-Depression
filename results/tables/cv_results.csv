@@ -1,0 +1,3 @@
+Model,Mean validation F1,SD across folds
+Majority-class baseline,0.0,0.0
+Logistic regression,0.9445880744442189,0.011167567420046879

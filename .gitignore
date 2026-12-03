@@ -2,5 +2,5 @@
 .venv/
 /.quarto/
 /_site/
-
+/data/
 **/*.quarto_ipynb

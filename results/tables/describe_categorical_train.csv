@@ -1,0 +1,5 @@
+,Gender,Family_background,Relationship_status,Marital_status,Living_style,friend_circle,Health_condition,Home_division
+count,3571,3571,3571,3571,3571,3571,3571,3571
+unique,2,3,3,3,2,2,4,8
+top,Female,Middle class,Single,Unmarried,Bachelor,Yes,Normal,Dhaka
+freq,1972,2136,2232,2882,1952,2577,1424,1241
