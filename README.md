@@ -45,6 +45,21 @@ Download the project image:
 docker compose pull
 ```
 
+### Download and validate the data
+
+From the repository root, download the raw dataset and validate it before
+creating the stratified training and test files:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/download_data.py \
+  --write-to data/raw
+
+docker compose run --rm analysis-env uv run python scripts/validate_split_data.py \
+  --raw-data data/raw/Student_Depression_Dataset.csv \
+  --data-to data/processed \
+  --seed 42
+```
+
 Run all commands below from the repository root. This project uses Python, so render the report in the container with:
 
 ```bash
