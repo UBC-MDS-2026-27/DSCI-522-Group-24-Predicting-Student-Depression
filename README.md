@@ -45,30 +45,107 @@ Download the project image:
 docker compose pull
 ```
 
-### Download and validate the data
+Run the following commands from the repository root. Each
+`docker compose run --rm` command starts a temporary container with the project
+environment and removes it when the command finishes.
 
-From the repository root, download the raw dataset and validate it before
-creating the stratified training and test files:
+#### 1. Download the raw data
+
+The script saves the CSV to `data/raw/Student_Depression_Dataset.csv`. It
+downloads the public Kaggle dataset with `kagglehub` if the file is not already
+present; downloading requires an internet connection.
 
 ```bash
 docker compose run --rm analysis-env uv run python scripts/download_data.py \
   --write-to data/raw
+```
 
+#### 2. Validate and split the data
+
+This script runs the data validation checks, then creates the stratified
+training and test files in `data/processed/`. The `--seed` option makes the
+split reproducible.
+
+```bash
 docker compose run --rm analysis-env uv run python scripts/validate_split_data.py \
   --raw-data data/raw/Student_Depression_Dataset.csv \
   --data-to data/processed \
   --seed 42
 ```
 
-Run all commands below from the repository root. This project uses Python, so render the report in the container with:
+`clean_split_data.py` is an alternative that creates the same training and test
+files without the validation checks. Do not run both split scripts in the
+pipeline, because each writes the same output files. To use the alternative,
+run:
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/clean_split_data.py \
+  --raw-data data/raw/Student_Depression_Dataset.csv \
+  --data-to data/processed \
+  --seed 42
+```
+
+#### 3. Generate exploratory figures and tables
+
+The EDA script reads only the training data and saves its figures and tables
+under `results/`.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/eda.py \
+  --training-data data/processed/depression_train.csv \
+  --figure-to results/figures \
+  --table-to results/tables
+```
+
+#### 4. Fit and compare the classifiers
+
+The fitting script runs five-fold cross-validation on the training data, then
+saves the fitted models and model tables.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/fit_classifier.py \
+  --training-data data/processed/depression_train.csv \
+  --model-to results/models \
+  --table-to results/tables \
+  --seed 42
+```
+
+#### 5. Evaluate on the held-out test data
+
+The evaluation script reads the test split and fitted models, then saves the
+test metrics, confusion-matrix tables, and figure.
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/evaluate_classifier.py \
+  --test-data data/processed/depression_test.csv \
+  --model-from results/models/depression_classifier.pickle \
+  --figure-to results/figures \
+  --table-to results/tables
+```
+
+#### 6. Render and publish the report
+
+The report reads the figures and tables generated above. The repository's
+[`_quarto.yml`](_quarto.yml) already includes `reports/*.qmd`, so no report path
+is needed:
 
 ```bash
 docker compose run --rm analysis-env uv run quarto render
 ```
 
-The repository's [`_quarto.yml`](_quarto.yml) already lists `reports/*.qmd`, so no report path needs to be added to the render command. The HTML and PDF reports are written next to their source in `reports/`, and the processed dataset is updated at `data/processed/student_depression_clean.csv`. The HTML is self-contained. The raw dataset is included at `data/raw/Student_Depression_Dataset.csv`; if it is missing, the analysis downloads it from Kaggle using `kagglehub`, which requires an internet connection.
+Quarto writes the HTML and PDF reports next to their source in `reports/`. The
+HTML is self-contained. Copy it to `docs/index.html` to update the version
+published on GitHub Pages:
 
-The `--rm` option removes the container automatically when rendering finishes.
+```bash
+cp reports/Student_Depression_Analysis.html docs/index.html
+```
+
+In PowerShell, use:
+
+```powershell
+Copy-Item reports/Student_Depression_Analysis.html docs/index.html
+```
 
 ## Contributing
 
