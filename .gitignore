@@ -4,3 +4,5 @@
 /_site/
 /data/
 **/*.quarto_ipynb
+src/__pycache__/
+tests/__pycache__/

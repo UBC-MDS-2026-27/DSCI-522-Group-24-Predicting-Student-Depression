@@ -39,6 +39,7 @@ CV_FILENAME = "cv_results.csv"
 COEFFICIENTS_FILENAME = "coefficients.csv"
 TOP_COEFFICIENTS = 5
 
+
 @click.command()
 @click.option(
     "--training-data",

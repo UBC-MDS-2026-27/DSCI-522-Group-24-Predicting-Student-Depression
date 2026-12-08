@@ -25,8 +25,14 @@ CATEGORY_LEVELS = {
     "friend_circle": {"Yes", "No"},
     "Health_condition": {"Good", "Normal", "Abnormal", "Critical"},
     "Home_division": {
-        "Barisal", "Chittagong", "Dhaka", "Khulna",
-        "Mymensingh", "Rajshahi", "Rangpur", "Sylhet",
+        "Barisal",
+        "Chittagong",
+        "Dhaka",
+        "Khulna",
+        "Mymensingh",
+        "Rajshahi",
+        "Rangpur",
+        "Sylhet",
     },
     TARGET: set(LABELS),
 }
@@ -85,7 +91,9 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
     missing_share = data.isna().mean()
     over_limit = missing_share[missing_share > MAX_MISSING_SHARE]
     if not over_limit.empty:
-        raise click.ClickException(f"Missingness exceeds the limit: {over_limit.to_dict()}")
+        raise click.ClickException(
+            f"Missingness exceeds the limit: {over_limit.to_dict()}"
+        )
 
     # 5. Correct types: check every predictor and the raw target.
     type_checks = {
@@ -122,7 +130,9 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
         if set(data[column].unique()) != expected
     ]
     if wrong_levels:
-        raise click.ClickException(f"Unexpected or missing category levels: {wrong_levels}")
+        raise click.ClickException(
+            f"Unexpected or missing category levels: {wrong_levels}"
+        )
 
     # 9. Expected target distribution: the reference positive share is about 27%.
     positive_share = data[TARGET].eq("Yes").mean()
@@ -139,10 +149,7 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
     )
 
     # Encode categories as indicators so the correlation checks cover them too.
-    feature_groups = {
-        column: train[[column]]
-        for column in NUMERIC_RANGES
-    }
+    feature_groups = {column: train[[column]] for column in NUMERIC_RANGES}
     for column in CATEGORY_LEVELS:
         if column != TARGET:
             feature_groups[column] = pd.get_dummies(
@@ -164,19 +171,23 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
     groups = list(feature_groups.values())
     flagged_pairs = {}
     for index, left_group in enumerate(groups):
-        for right_group in groups[index + 1:]:
+        for right_group in groups[index + 1 :]:
             for left in left_group.columns:
                 for right in right_group.columns:
                     value = feature_corr.loc[left, right]
                     if abs(value) >= CORRELATION_THRESHOLD:
                         flagged_pairs[f"{left} / {right}"] = round(value, 3)
     if flagged_pairs:
-        click.echo(f"Warning: high feature–feature correlations: {flagged_pairs}", err=True)
+        click.echo(
+            f"Warning: high feature–feature correlations: {flagged_pairs}", err=True
+        )
 
     data_to.mkdir(parents=True, exist_ok=True)
     train.to_csv(data_to / TRAIN_FILENAME, index=False)
     test.to_csv(data_to / TEST_FILENAME, index=False)
-    click.echo(f"Wrote {len(train):,} training and {len(test):,} test rows to {data_to}.")
+    click.echo(
+        f"Wrote {len(train):,} training and {len(test):,} test rows to {data_to}."
+    )
 
 
 if __name__ == "__main__":

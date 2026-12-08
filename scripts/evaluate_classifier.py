@@ -31,6 +31,7 @@ TARGET = "Depression"
 RESULTS_FILENAME = "test_results.csv"
 FIGURE_FILENAME = "confusion_matrices.png"
 
+
 @click.command()
 @click.option(
     "--test-data",
@@ -134,6 +135,7 @@ def main(test_data: Path, model_from: Path, figure_to: Path, table_to: Path) -> 
     fig.savefig(figure_path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     click.echo(f"Saved {figure_path}")
+
 
 if __name__ == "__main__":
     main()
