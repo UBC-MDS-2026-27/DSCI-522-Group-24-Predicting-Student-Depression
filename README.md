@@ -147,13 +147,23 @@ In PowerShell, use:
 Copy-Item reports/Student_Depression_Analysis.html docs/index.html
 ```
 
+## Tests
+
+The functions in [`src/`](src) are unit tested in [`tests/`](tests) with [pytest](https://docs.pytest.org/). Run the tests from the repository root with `python -m`, so that Python can find the `src` package:
+
+```bash
+docker compose run --rm analysis-env uv run python -m pytest
+```
+
+If you use plain `uv run pytest` and you get `ModuleNotFoundError: No module named 'src'`, it is because it does not add the repository root to Python's path.
+
 ## Contributing
 
 See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup and instructions on changing the analysis.
 
 ## Dependencies
 
-Docker with Docker Compose is required. The container includes Quarto and the Python version selected by [`.python-version`](.python-version); Python packages are specified in [`pyproject.toml`](pyproject.toml) and locked in [`uv.lock`](uv.lock). You do not need to install Python, uv, or Quarto on your computer.
+Docker with Docker Compose is required. The container includes Quarto and the Python version selected by [`.python-version`](.python-version); Python packages, including [pytest](https://docs.pytest.org/) for the unit tests, are specified in [`pyproject.toml`](pyproject.toml) and locked in [`uv.lock`](uv.lock). You do not need to install Python, uv, or Quarto on your computer.
 
 ## AI use
 
