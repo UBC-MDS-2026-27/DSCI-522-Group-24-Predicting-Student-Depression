@@ -6,62 +6,104 @@ author:
   - Ankit Chhikara
   - Shrey Mudgal
 jupyter: python3
+bibliography: references.bib
+execute:
+  # show the output of the code, but not the code itself
+  echo: false
+  warning: false
 ---
 
+```{python}
+import pandas as pd
 
+# results saved by the scripts; the report computes nothing new
+test_scores = pd.read_csv("../results/tables/test_results.csv", index_col=0)
+cv_scores = pd.read_csv("../results/tables/cv_results.csv", index_col=0)
+coefficients = pd.read_csv("../results/tables/coefficients.csv", index_col=0)
+confusion_matrix = pd.read_csv(
+    "../results/tables/confusion_matrix_logistic_regression.csv", index_col=0
+)
+clean_data = pd.read_csv("../data/processed/student_depression_clean.csv")
+train_df = pd.read_csv("../data/processed/depression_train.csv")
+test_df = pd.read_csv("../data/processed/depression_test.csv")
 
+# the values we quote in the text
+n_samples = len(clean_data)
+n_features = clean_data.shape[1] - 1  # every column but the target
+n_train = len(train_df)
+n_test = len(test_df)
+n_yes = int((train_df["Depression"] == 1).sum())
+n_no = int((train_df["Depression"] == 0).sum())
+pct_yes = 100 * n_yes / n_train
+pct_no = 100 * n_no / n_train
+
+accuracy = test_scores.loc["Logistic regression", "Accuracy"]
+precision = test_scores.loc["Logistic regression", "Precision"]
+recall = test_scores.loc["Logistic regression", "Recall"]
+f1 = test_scores.loc["Logistic regression", "F1"]
+baseline_accuracy = test_scores.loc["Majority-class baseline", "Accuracy"]
+
+n_false_negatives = int(confusion_matrix.loc[1, "Predicted no depression"])
+n_false_positives = int(confusion_matrix.loc[0, "Predicted depression"])
+n_missed_pct = 100 * n_false_negatives / (n_false_negatives + int(confusion_matrix.loc[1, "Predicted depression"]))
+
+min_coef = coefficients["Coefficient"].min()
+max_coef = coefficients["Coefficient"].max()
+
+health_by_depression = train_df.groupby("Health_condition")["Depression"].agg(["size", "sum"])
+good_yes = int(health_by_depression.loc["Good", "sum"])
+critical_no = int(health_by_depression.loc["Critical", "size"] - health_by_depression.loc["Critical", "sum"])
+```
 
 # Summary
 
-To summarize, this study analyzes the Student Depression Dataset - comprising 4,464 student records across 12 demographic, socioeconomic, academic, and personal well-being features - to identify key risk factors and predict depression status. Following data cleaning and an 80/20 train-test split to prevent data leakage, exploratory data analysis revealed an imbalanced target distribution alongside noticeable distributional shifts across academic and personal indicators such as CGPA and health status. Using a leak-free preprocessing pipeline evaluated via 5-fold stratified cross-validation, a logistic regression classifier achieved 97.1% accuracy (0.961 precision, 0.929 recall, and a 0.945 F1-score) on the held-out test set, substantially outperforming the 73.1% majority-class baseline. Model coefficients identified personal health condition as the strongest predictor—with critical health elevating depression risk and good health reducing it—followed by relationship status, marital status, family background, and social circle, highlighting the importance of prioritizing recall in future iterations to ensure at-risk students are reliably identified.
-
+To summarize, this study analyzes the Student Depression Dataset - comprising `{python} f"{n_samples:,}"` student records across `{python} n_features` demographic, socioeconomic, academic, and personal well-being features - to identify key risk factors and predict depression status. Following data cleaning and an 80/20 train-test split to prevent data leakage, exploratory data analysis revealed an imbalanced target distribution alongside noticeable distributional shifts across academic and personal indicators such as CGPA and health status. Using a leak-free preprocessing pipeline evaluated via 5-fold stratified cross-validation, a logistic regression classifier achieved `{python} f"{accuracy:.1%}"` accuracy (`{python} f"{precision:.3f}"` precision, `{python} f"{recall:.3f}"` recall, and a `{python} f"{f1:.3f}"` F1-score) on the held-out test set, substantially outperforming the `{python} f"{baseline_accuracy:.1%}"` majority-class baseline. Model coefficients identified personal health condition as the strongest predictor—with critical health elevating depression risk and good health reducing it—followed by relationship status, marital status, family background, and social circle, highlighting the importance of prioritizing recall in future iterations to ensure at-risk students are reliably identified.
 
 # Introduction
 
 Student mental health is a critical factor influencing academic performance, retention, and overall well-being in higher education.
 Understanding which demographic, academic, social, and lifestyle variables correlate with student depression enables universities to identify at-risk individuals early and allocate targeted support resources effectively.
 
-In this analysis, we examine the **Student Depression Dataset** (`4,464` student records across `12` features), which captures demographic attributes (`Gender`, `Age`, `Home_division`), socioeconomic and living conditions (`Family_background`, `Living_style`, `Cost_without_study`), academic standing (`Current_semester`, `CGPA`), and personal well-being indicators (`Relationship_status`, `Marital_status`, `friend_circle`, `Health_condition`). Such survey-based samples are commonly used to estimate the prevalence and correlates of student mental health (Auerbach et al., 2018).
-Specifically, this study addresses the following research question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features accurately predict a student's recorded depression label (Depression: Yes vs. No) in this survey dataset? 
+In this analysis, we examine the **Student Depression Dataset** (`{python} f"{n_samples:,}"` student records across `{python} n_features` features), which captures demographic attributes (`Gender`, `Age`, `Home_division`), socioeconomic and living conditions (`Family_background`, `Living_style`, `Cost_without_study`), academic standing (`Current_semester`, `CGPA`), and personal well-being indicators (`Relationship_status`, `Marital_status`, `friend_circle`, `Health_condition`). Such survey-based samples are commonly used to estimate the prevalence and correlates of student mental health [@auerbach2018].
+Specifically, this study addresses the following research question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features accurately predict a student's recorded depression label (Depression: Yes vs. No) in this survey dataset?
 Note that this predictive task aims solely to classify the binary outcome label recorded in the dataset for early risk screening, rather than providing a clinical or medical diagnosis of depression.
 
-Data source: Student Depression Detection Dataset, by mkhoirulmustaqim (n.d.), available on [Kaggle](https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset).
+Data source: Student Depression Detection Dataset, by mkhoirulmustaqim [@mkhoirulmustaqim], available on [Kaggle](https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset).
 
 # Methodology
 
 ## Overview of Analytical Workflow
 1. **Data Acquisition (`data/raw/`):** Download the raw CSV dataset from its source URL and save an unmodified copy to `../data/raw/Student_Depression_Dataset.csv`.
 2. **Data Wrangling & Cleaning (`data/processed/`):** Standardize column names, verify data types, check for missing values or duplicate rows, encode the binary target variable (`Depression`: `Yes` $\rightarrow 1$, `No` $\rightarrow 0$), and export the cleaned dataset to `../data/processed/student_depression_clean.csv`.
-3. **Train-Test Split (The Golden Rule):** Partition the dataset into an **80% training set** ($n = 3,571$) and a **20% held-out test set** ($n = 893$) prior to conducting any exploratory data analysis, summary statistics, or feature transformations. The test set remains strictly untouched until final model evaluation.
+3. **Train-Test Split (The Golden Rule):** Partition the dataset into an **80% training set** ($n = `{python} f"{n_train:,}"`$) and a **20% held-out test set** ($n = `{python} f"{n_test:,}"`$) prior to conducting any exploratory data analysis, summary statistics, or feature transformations. The test set remains strictly untouched until final model evaluation.
 4. **Exploratory Data Analysis (Training Set Only):** Compute summary statistics and generate Altair visualizations on `train_df` to inspect class balance, numerical feature skewness, and depression rates across categorical subgroups.
-5. **Model Training, Cross-Validation, and Evaluation:** Build a `scikit-learn` `ColumnTransformer` preprocessing pipeline inside `Pipeline` objects to avoid validation leakage, compare a logistic regression classifier against a majority-class baseline via 5-fold stratified cross-validation, and evaluate the top-performing model on the held-out test set. All modeling is implemented with the `scikit-learn` library (Pedregosa et al., 2011).
+5. **Model Training, Cross-Validation, and Evaluation:** Build a `scikit-learn` `ColumnTransformer` preprocessing pipeline inside `Pipeline` objects to avoid validation leakage, compare a logistic regression classifier against a majority-class baseline via 5-fold stratified cross-validation, and evaluate the top-performing model on the held-out test set. All modeling is implemented with the `scikit-learn` library [@pedregosa2011].
 
 ## Model Selection and Evaluation Metrics
 
 * **Dummy Classifier (`most_frequent`):** Serves as a naive baseline predicting the majority class (`No`) for every student.
 * **Logistic Regression (Standard):** Models the log-odds of depression as a linear combination of standardized numerical features and encoded categorical indicators, offering direct interpretability via odds ratios.
 
-
 # Data Loading, Initial Inspection and Preprocessing
 
 In this section, we load the student depression dataset and inspect the first few rows to understand the structure of the features and target variable (`Depression`).
 
 ```{python}
-import pandas as pd
-pd.read_csv("../data/processed/student_depression_clean.csv").head()
+#| label: tbl-data-preview
+#| tbl-cap: "First five rows of the cleaned student depression dataset, transposed so each row is one variable."
+clean_data.head().T
 ```
 
-The cleaning and splitting scripts prepare the processed dataset and training/test sets used in the analysis below.
+The cleaning and splitting scripts prepare the processed dataset and training/test sets used in the analysis below. The cleaned dataset contains `{python} f"{n_samples:,}"` records, which are split into `{python} f"{n_train:,}"` training and `{python} f"{n_test:,}"` test records.
 
 # Exploratory Data Analysis (EDA)
 
-Following the train-test split, we conduct exploratory data analysis exclusively on the training set (train_df, $n = 3,571$) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.
+Following the train-test split, we conduct exploratory data analysis exclusively on the training set (train_df, $n = `{python} f"{n_train:,}"`$) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.
 
-![Distribution of target variable (Depression)](../results/figures/target_distribution.png){#fig-target-distribution}
+![Distribution of target variable (Depression)](../results/figures/target_distribution.png){#fig-target-distribution width="55%"}
 
+@fig-target-distribution shows the class distribution of the target variable. The dataset is not balanced: `{python} f"{pct_yes:.1f}%"` of training records have depression, compared with `{python} f"{pct_no:.1f}%"` without it. A class-weighted model may help address this imbalance.
 
-
-@fig-target-distribution shows the class distribution of the target variable. The dataset is not balanced: the proportion of students with depression is about one-third of the proportion without depression. A class-weighted model may help address this imbalance.
 Next, we examine the distributions of numeric data and categorical features. @tbl-description-numeric-train-df summarizes the numerical features, and @tbl-description-categoric-train-df summarizes the categorical features.
 
 ```{python}
@@ -76,38 +118,21 @@ pd.read_csv("../results/tables/describe_numeric_train.csv", index_col=0)
 pd.read_csv("../results/tables/describe_categorical_train.csv", index_col=0).T
 ```
 
-
-
-
-
-
-
----
 ## Data Distribution of Numeric Variables Grouped by Depression Status
 
-![Distribution of numeric variables](../results/figures/numeric_distribution.png){#fig-numeric-distribution}
-
-
+![Distribution of numeric variables](../results/figures/numeric_distribution.png){#fig-numeric-distribution width="80%"}
 
 @fig-numeric-distribution shows the distribution of each numeric variable grouped by depression status. The distribution of `CGPA` appears to differ by depression status.
 
-
 ## Data Distribution of Categorical Variables Grouped by Depression Status
 
-![Distribution of categorical variables](../results/figures/categorical_distribution.png){#fig-categorical-distribution}
-
-
+![Distribution of categorical variables](../results/figures/categorical_distribution.png){#fig-categorical-distribution width="95%"}
 
 @fig-categorical-distribution shows the distribution of each categorical variable grouped by depression status. The health-condition, marital-status, and relationship-status categories appear to be associated with depression in this dataset.
 
 # Model Training
 
-We compared logistic regression against a majority/most frequent class baseline using 5-fold stratified cross-validation on the training data.
-
-
-
-
-
+We compared logistic regression against a majority/most frequent class baseline using 5-fold stratified cross-validation on the training data. @tbl-cv-results reports the mean validation F1 score for the depression class across the five folds, along with the standard deviation across folds. Logistic regression reached a mean validation F1 of `{python} f"{cv_scores.loc['Logistic regression', 'Mean validation F1']:.3f}"`, well above the baseline, indicating that the model's performance is stable across folds rather than driven by one favourable split.
 
 # Results
 
@@ -125,18 +150,13 @@ pd.read_csv("../results/tables/cv_results.csv", index_col=0)
 pd.read_csv("../results/tables/test_results.csv", index_col=0)
 ```
 
-![Held-out test confusion matrices. Each cell shows the number of students for the corresponding actual and predicted labels.](../results/figures/confusion_matrices.png){#fig-confusion-matrices}
-
-
-
-
-
+![Held-out test confusion matrices. Each cell shows the number of students for the corresponding actual and predicted labels.](../results/figures/confusion_matrices.png){#fig-confusion-matrices width="85%"}
 
 # Result Discussion
 
-Overall, our model achieved an accuracy of 97.1% (0.971), substantially outperforming the majority-class baseline of 73.1% (0.731). The model's precision is 0.961, indicating that when it predicts a student has depression, it is correct the vast majority of the time, resulting in very few false alarms (false positives). However, our recall is slightly lower at 0.929. Comparing these two metrics shows that the model produces more false negatives than false positives, though the gap is relatively small.
+Overall, our model achieved an accuracy of `{python} f"{accuracy:.1%}"` (`{python} f"{accuracy:.3f}"`), substantially outperforming the majority-class baseline of `{python} f"{baseline_accuracy:.1%}"` (`{python} f"{baseline_accuracy:.3f}"`). The model's precision is `{python} f"{precision:.3f}"`, indicating that when it predicts a student has depression, it is correct the vast majority of the time, resulting in very few false alarms (false positives). However, our recall is slightly lower at `{python} f"{recall:.3f}"`. Comparing these two metrics shows that the model produces more false negatives than false positives, though the gap is relatively small.
 
-Overall, the F1-score of 0.945 reflects a strong balance between precision and recall. However, for future fine-tuning, we should prioritize improving recall over precision to minimize false negatives—ensuring we do not miss students who actually have depression and need support.
+Overall, the F1-score of `{python} f"{f1:.3f}"` reflects a strong balance between precision and recall. However, for future fine-tuning, we should prioritize improving recall over precision to minimize false negatives—ensuring we do not miss students who actually have depression and need support.
 
 ```{python}
 #| label: tbl-coefficients
@@ -144,25 +164,14 @@ Overall, the F1-score of 0.945 reflects a strong balance between precision and r
 pd.read_csv("../results/tables/coefficients.csv")
 ```
 
-
-
-
-
-
-@tbl-coefficients shows the five most negative and five most positive coefficients from the logistic regression model. Health condition had the largest coefficient in both directions, ranging from −6.18 to +8.92 across the categories shown. Holding the other predictors constant, this means the model assigned very different odds of a Yes depression label depending on the student’s health-condition category. This pattern is consistent with our exploratory analysis, where no students in the “Good” category had a Yes label, while all students in the “Critical” category did.
+@tbl-coefficients shows the five most negative and five most positive coefficients from the logistic regression model. Health condition had the largest coefficient in both directions, ranging from `{python} f"{min_coef:.2f}"` to `{python} f"{max_coef:+.2f}"` across the categories shown. Holding the other predictors constant, this means the model assigned very different odds of a Yes depression label depending on the student's health-condition category. This pattern is consistent with our exploratory analysis, where `{python} good_yes` students in the "Good" category had a Yes label, while `{python} critical_no` students in the "Critical" category did not.
 
 ## Limitations and implications
 
-In the training data, every record in the “Critical” health-condition category was labeled “Yes” for depression, and every record in the “Good” category was labeled “No.” This close alignment may help explain why logistic regression achieved a test F1 score of 0.945. Our interpretation assumes that health condition was measured independently of the depression label and would be available at prediction time. If the health-condition rating incorporated information used to assign the depression label, the reported score could overstate performance in settings where that information is unavailable.
+In the training data, every record in the "Critical" health-condition category was labeled "Yes" for depression, and every record in the "Good" category was labeled "No." This close alignment may help explain why logistic regression achieved a test F1 score of `{python} f"{f1:.3f}"`. Our interpretation assumes that health condition was measured independently of the depression label and would be available at prediction time. If the health-condition rating incorporated information used to assign the depression label, the reported score could overstate performance in settings where that information is unavailable.
 
-The held-out test set came from the same dataset as the training set, so we do not know how well the model would perform at other institutions. The model’s recall of 0.929 also means it missed about 7% of test records labeled “Yes.” A next step would be to evaluate the model on a deeper level and look at whether a different decision improves the recall while keeping false positives at a lower rate than the results originally showed.
+The held-out test set came from the same dataset as the training set, so we do not know how well the model would perform at other institutions. The model's recall of `{python} f"{recall:.3f}"` also means it missed about `{python} f"{n_missed_pct:.0f}%"` of test records labeled "Yes." A next step would be to evaluate the model on a deeper level and look at whether a different decision improves the recall while keeping false positives at a lower rate than the results originally showed.
 
-# References
+# Acknowledgements
 
-- OpenAI. (2026). *ChatGPT* [Large language model]. https://chatgpt.com/
-
-- Auerbach, R. P., et al. (2018). WHO World Mental Health Surveys International College Student Project: Prevalence and distribution of mental disorders. *Journal of Abnormal Psychology, 127*(7), 623–638. [https://doi.org/10.1037/abn0000362](https://doi.org/10.1037/abn0000362)
-
-- mkhoirulmustaqim. (n.d.). *Student Depression Detection Dataset* [Data set]. Kaggle. [Dataset page](https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset)
-
-- Pedregosa, F., et al. (2011). Scikit-learn: Machine learning in Python. *Journal of Machine Learning Research, 12*, 2825–2830. [Article](https://jmlr.org/papers/v12/pedregosa11a.html)
+We acknowledge the use of OpenAI's ChatGPT [@openai2026] as a large language model assistant during the preparation of this analysis.
