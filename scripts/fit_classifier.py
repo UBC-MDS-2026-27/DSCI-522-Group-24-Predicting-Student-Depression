@@ -14,7 +14,9 @@ positive and five largest negative logistic regression coefficients to
 ``--table-to/coefficients.csv``.
 """
 
+import os
 import pickle
+import sys
 from pathlib import Path
 
 import click
@@ -25,6 +27,10 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_validate
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+# let Python find the src folder, one level up from this script
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.split_feature_columns import split_feature_columns
 
 TARGET = "Depression"
 CV_FOLDS = 5
@@ -81,14 +87,7 @@ def main(
             ]
         )
 
-    num_cols = [
-        col
-        for col in train_df.columns
-        if col != TARGET and pd.api.types.is_numeric_dtype(train_df[col])
-    ]
-    cat_cols = [
-        col for col in train_df.columns if col != TARGET and col not in num_cols
-    ]
+    num_cols, cat_cols = split_feature_columns(train_df, target=TARGET)
     X_train = train_df.drop(columns=[TARGET])
     y_train = train_df[TARGET]
 
@@ -181,6 +180,7 @@ def main(
         .to_csv(coefficients_path)
     )
     click.echo(f"Saved {coefficients_path}")
+
 
 if __name__ == "__main__":
     main()
