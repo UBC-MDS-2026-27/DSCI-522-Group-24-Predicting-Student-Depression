@@ -2371,7 +2371,8 @@ window.Quarto = {
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">7</span> Results</a></li>
   <li><a href="#result-discussion" id="toc-result-discussion" class="nav-link" data-scroll-target="#result-discussion"><span class="header-section-number">8</span> Result Discussion</a>
   <ul class="collapse">
-  <li><a href="#limitations-and-implications" id="toc-limitations-and-implications" class="nav-link" data-scroll-target="#limitations-and-implications"><span class="header-section-number">8.1</span> Limitations and implications</a></li>
+  <li><a href="#which-variables-correlate-with-student-depression" id="toc-which-variables-correlate-with-student-depression" class="nav-link" data-scroll-target="#which-variables-correlate-with-student-depression"><span class="header-section-number">8.1</span> Which Variables Correlate with Student Depression</a></li>
+  <li><a href="#limitations-and-implications" id="toc-limitations-and-implications" class="nav-link" data-scroll-target="#limitations-and-implications"><span class="header-section-number">8.2</span> Limitations and implications</a></li>
   </ul></li>
   <li><a href="#acknowledgements" id="toc-acknowledgements" class="nav-link" data-scroll-target="#acknowledgements"><span class="header-section-number">9</span> Acknowledgements</a></li>
   </ul>
@@ -2385,19 +2386,47 @@ window.Quarto = {
 </div>
 
 
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Authors</div>
+  <div class="quarto-title-meta-heading">Affiliation</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author">Isaac Wu </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            UBC MDS (2026–2027)
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Quinn Scheider </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            UBC MDS (2026–2027)
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Ankit Chhikara </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            UBC MDS (2026–2027)
+          </p>
+      </div>
+    <div class="quarto-title-meta-contents">
+    <p class="author">Shrey Mudgal </p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            UBC MDS (2026–2027)
+          </p>
+      </div>
+  </div>
 
 <div class="quarto-title-meta">
 
-    <div>
-    <div class="quarto-title-meta-heading">Authors</div>
-    <div class="quarto-title-meta-contents">
-             <p>Isaac Wu </p>
-             <p>Quinn Scheider </p>
-             <p>Ankit Chhikara </p>
-             <p>Shrey Mudgal </p>
-          </div>
-  </div>
-    
+      
   
     
   </div>
@@ -2410,11 +2439,12 @@ window.Quarto = {
 <section id="summary" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Summary</h1>
 <p>To summarize, this study analyzes the Student Depression Dataset - comprising 4,464 student records across 12 demographic, socioeconomic, academic, and personal well-being features - to identify key risk factors and predict depression status. Following data cleaning and an 80/20 train-test split to prevent data leakage, exploratory data analysis revealed an imbalanced target distribution alongside noticeable distributional shifts across academic and personal indicators such as CGPA and health status. Using a leak-free preprocessing pipeline evaluated via 5-fold stratified cross-validation, a logistic regression classifier achieved 97.1% accuracy (0.961 precision, 0.929 recall, and a 0.945 F1-score) on the held-out test set, substantially outperforming the 73.1% majority-class baseline. Model coefficients identified personal health condition as the strongest predictor—with critical health elevating depression risk and good health reducing it—followed by relationship status, marital status, family background, and social circle, highlighting the importance of prioritizing recall in future iterations to ensure at-risk students are reliably identified.</p>
+<p>Two caveats temper these results. First, one predictor is nearly deterministic of the label in this sample: every student in the “Critical” health-condition category was labeled as depressed and every student in the “Good” category was labeled as not depressed, so the model may be recovering how the label was constructed rather than a genuinely independent signal, and its performance would likely drop where health ratings are collected separately from the depression label. Second, the held-out test set was drawn from the same single-institution survey as the training data, so these findings describe this dataset rather than student populations at large.</p>
 </section>
 <section id="introduction" class="level1" data-number="2">
 <h1 data-number="2"><span class="header-section-number">2</span> Introduction</h1>
 <p>Student mental health is a critical factor influencing academic performance, retention, and overall well-being in higher education. Understanding which demographic, academic, social, and lifestyle variables correlate with student depression enables universities to identify at-risk individuals early and allocate targeted support resources effectively.</p>
-<p>In this analysis, we examine the <strong>Student Depression Dataset</strong> (4,464 student records across 12 features), which captures demographic attributes (<code>Gender</code>, <code>Age</code>, <code>Home_division</code>), socioeconomic and living conditions (<code>Family_background</code>, <code>Living_style</code>, <code>Cost_without_study</code>), academic standing (<code>Current_semester</code>, <code>CGPA</code>), and personal well-being indicators (<code>Relationship_status</code>, <code>Marital_status</code>, <code>friend_circle</code>, <code>Health_condition</code>). Such survey-based samples are commonly used to estimate the prevalence and correlates of student mental health <span class="citation" data-cites="auerbach2018">(<a href="#ref-auerbach2018" role="doc-biblioref"><span class="nocase">Auerbach et al.</span> 2018</a>)</span>. Specifically, this study addresses the following research question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features accurately predict a student’s recorded depression label (Depression: Yes vs. No) in this survey dataset? Note that this predictive task aims solely to classify the binary outcome label recorded in the dataset for early risk screening, rather than providing a clinical or medical diagnosis of depression.</p>
+<p>In this analysis, we examine the <strong>Student Depression Dataset</strong> (4,464 student records across 12 features), which captures demographic attributes (<code>Gender</code>, <code>Age</code>, <code>Home division</code>), socioeconomic and living conditions (<code>Family background</code>, <code>Living style</code>, <code>Cost without study</code>), academic standing (<code>Current semester</code>, <code>CGPA</code>), and personal well-being indicators (<code>Relationship status</code>, <code>Marital status</code>, <code>Friend circle</code>, <code>Health condition</code>). Such survey-based samples are commonly used to estimate the prevalence and correlates of student mental health <span class="citation" data-cites="auerbach2018">(<a href="#ref-auerbach2018" role="doc-biblioref"><span class="nocase">Auerbach et al.</span> 2018</a>)</span>. Specifically, this study addresses the following research question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features accurately predict a student’s recorded depression label (Depression: Yes vs. No) in this survey dataset? Note that this predictive task aims solely to classify the binary outcome label recorded in the dataset for early risk screening, rather than providing a clinical or medical diagnosis of depression.</p>
 <p>Data source: Student Depression Detection Dataset, by mkhoirulmustaqim <span class="citation" data-cites="mkhoirulmustaqim">(<a href="#ref-mkhoirulmustaqim" role="doc-biblioref"><span class="nocase">mkhoirulmustaqim</span>, n.d.</a>)</span>, available on <a href="https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset">Kaggle</a>.</p>
 </section>
 <section id="methodology" class="level1" data-number="3">
@@ -2425,14 +2455,14 @@ window.Quarto = {
 <li><strong>Data Acquisition (<code>data/raw/</code>):</strong> Download the raw CSV dataset from its source URL and save an unmodified copy to <code>../data/raw/Student_Depression_Dataset.csv</code>.</li>
 <li><strong>Data Wrangling &amp; Cleaning (<code>data/processed/</code>):</strong> Standardize column names, verify data types, check for missing values or duplicate rows, encode the binary target variable (<code>Depression</code>: <code>Yes</code> <span class="math inline">\(\rightarrow 1\)</span>, <code>No</code> <span class="math inline">\(\rightarrow 0\)</span>), and export the cleaned dataset to <code>../data/processed/student_depression_clean.csv</code>.</li>
 <li><strong>Train-Test Split (The Golden Rule):</strong> Partition the dataset into an <strong>80% training set</strong> (<span class="math inline">\(n = 3\,571\)</span>) and a <strong>20% held-out test set</strong> (<span class="math inline">\(n = 893\)</span>) prior to conducting any exploratory data analysis, summary statistics, or feature transformations. The test set remains strictly untouched until final model evaluation.</li>
-<li><strong>Exploratory Data Analysis (Training Set Only):</strong> Compute summary statistics and generate Altair visualizations on <code>train_df</code> to inspect class balance, numerical feature skewness, and depression rates across categorical subgroups.</li>
+<li><strong>Exploratory Data Analysis (Training Set Only):</strong> Compute summary statistics and generate Altair visualizations on the training set to inspect class balance, numerical feature skewness, and depression rates across categorical subgroups.</li>
 <li><strong>Model Training, Cross-Validation, and Evaluation:</strong> Build a <code>scikit-learn</code> <code>ColumnTransformer</code> preprocessing pipeline inside <code>Pipeline</code> objects to avoid validation leakage, compare a logistic regression classifier against a majority-class baseline via 5-fold stratified cross-validation, and evaluate the top-performing model on the held-out test set. All modeling is implemented with the <code>scikit-learn</code> library <span class="citation" data-cites="pedregosa2011">(<a href="#ref-pedregosa2011" role="doc-biblioref"><span class="nocase">Pedregosa et al.</span> 2011</a>)</span>.</li>
 </ol>
 </section>
 <section id="model-selection-and-evaluation-metrics" class="level2" data-number="3.2">
 <h2 data-number="3.2" class="anchored" data-anchor-id="model-selection-and-evaluation-metrics"><span class="header-section-number">3.2</span> Model Selection and Evaluation Metrics</h2>
 <ul>
-<li><strong>Dummy Classifier (<code>most_frequent</code>):</strong> Serves as a naive baseline predicting the majority class (<code>No</code>) for every student.</li>
+<li><strong>Dummy Classifier (most frequent class):</strong> Serves as a naive baseline predicting the majority class (<code>No</code>) for every student.</li>
 <li><strong>Logistic Regression (Standard):</strong> Models the log-odds of depression as a linear combination of standardized numerical features and encoded categorical indicators, offering direct interpretability via odds ratios.</li>
 </ul>
 </section>
@@ -2580,7 +2610,7 @@ Table 1: First five rows of the cleaned student depression dataset, transposed 
 </section>
 <section id="exploratory-data-analysis-eda" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Exploratory Data Analysis (EDA)</h1>
-<p>Following the train-test split, we conduct exploratory data analysis exclusively on the training set (train_df, <span class="math inline">\(n = 3\,571\)</span>) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.</p>
+<p>Following the train-test split, we conduct exploratory data analysis exclusively on the training set (<span class="math inline">\(n = 3\,571\)</span>) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.</p>
 <div id="fig-target-distribution" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-target-distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -3003,10 +3033,18 @@ Table 6: Five most negative and five most positive logistic regression coeffici
 </div>
 </div>
 <p><a href="#tbl-coefficients" class="quarto-xref">Table 6</a> shows the five most negative and five most positive coefficients from the logistic regression model. Health condition had the largest coefficient in both directions, ranging from -6.18 to +8.92 across the categories shown. Holding the other predictors constant, this means the model assigned very different odds of a Yes depression label depending on the student’s health-condition category. This pattern is consistent with our exploratory analysis, where 0 students in the “Good” category had a Yes label, while 0 students in the “Critical” category did not.</p>
-<section id="limitations-and-implications" class="level2" data-number="8.1">
-<h2 data-number="8.1" class="anchored" data-anchor-id="limitations-and-implications"><span class="header-section-number">8.1</span> Limitations and implications</h2>
+<section id="which-variables-correlate-with-student-depression" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="which-variables-correlate-with-student-depression"><span class="header-section-number">8.1</span> Which Variables Correlate with Student Depression</h2>
+<p>Beyond the overall accuracy, the more substantive question is which variables are associated with the depression label. Read in descending order of magnitude, <a href="#tbl-coefficients" class="quarto-xref">Table 6</a> points to four groups of predictors.</p>
+<p>Health condition is by far the strongest. All four health categories were retained in the encoded model, so their coefficients are contrasts against the average of the four rather than against a single omitted reference level. The contrast between “Good” and “Critical” health is therefore enormous: the fitted coefficient of -6.18 for “Good” and +8.92 for “Critical” imply odds ratios of roughly 0.002 and 7,510. This is far larger than any other effect in the model and, as discussed below, is almost certainly an artifact of how the label and this feature were measured.</p>
+<p>Relationship status is the next most influential variable: being single carries a positive coefficient of 2.66, whereas being in a relationship carries a negative coefficient of -2.16. Marital status follows the same direction, with “Unmarried” positive (1.50) and “Married” negative (-1.47), and family background contributes a further negative association for students from the “Rich class” (-1.40). Having no friend circle is the remaining categorical signal in the table, with a coefficient of 0.76, i.e. an odds ratio of about 2.14.</p>
+<p>The numerical and geographic variables (age, current semester, CGPA, cost of studies, and home division) do not appear among the ten largest coefficients in either direction. That does not prove they are unrelated to depression, but their contribution to this linear model is smaller than the social and health variables above. Note also that the numeric features were standardized while the categorical indicators were not, so coefficient magnitudes are directly comparable only within the categorical features; the ranking across the two blocks should be read as indicative rather than exact.</p>
+</section>
+<section id="limitations-and-implications" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="limitations-and-implications"><span class="header-section-number">8.2</span> Limitations and implications</h2>
 <p>In the training data, every record in the “Critical” health-condition category was labeled “Yes” for depression, and every record in the “Good” category was labeled “No.” This close alignment may help explain why logistic regression achieved a test F1 score of 0.945. Our interpretation assumes that health condition was measured independently of the depression label and would be available at prediction time. If the health-condition rating incorporated information used to assign the depression label, the reported score could overstate performance in settings where that information is unavailable.</p>
 <p>The held-out test set came from the same dataset as the training set, so we do not know how well the model would perform at other institutions. The model’s recall of 0.929 also means it missed about 7% of test records labeled “Yes.” A next step would be to evaluate the model on a deeper level and look at whether a different decision improves the recall while keeping false positives at a lower rate than the results originally showed.</p>
+<p>Taken together, these limitations bound the answer to our research question. The features in this survey can predict the recorded depression label accurately within this dataset, but the health-condition result in particular should be read as an association in these data rather than evidence that poor health independently causes depression or can alone predict it in a new population.</p>
 </section>
 </section>
 <section id="acknowledgements" class="level1" data-number="9">
