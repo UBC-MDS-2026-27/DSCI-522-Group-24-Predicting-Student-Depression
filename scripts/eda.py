@@ -13,12 +13,18 @@ Every figure is written to ``figure_to`` as a ``.png`` and every table to
 ``table_to`` as a ``.csv``, so the report only has to read and display them.
 """
 
+import os
+import sys
 from pathlib import Path
 
 import altair as alt
 import click
 import numpy as np
 import pandas as pd
+
+# let Python find the src folder, one level up from this script
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.plot_categorical_distributions import plot_categorical_distributions
 
 TARGET = "Depression"
 
@@ -150,48 +156,8 @@ def main(training_data: Path, figure_to: Path, table_to: Path) -> None:
     ]
     click.echo(f"Categorical features: {cat_cols}")
 
-    overall_rate = (train_df[TARGET] == 1).mean()
-
-    charts = []
-    for col in cat_cols:
-        bars = (
-            alt.Chart(train_df)
-            .mark_bar(height=22)
-            .encode(
-                y=alt.Y(f"{col}:N", title=None, sort="-x"),
-                x=alt.X(
-                    "count():Q",
-                    stack="normalize",
-                    axis=alt.Axis(format="%", title="Percentage (%)"),
-                ),
-                color=alt.Color(
-                    f"{TARGET}:N",
-                    scale=alt.Scale(domain=[1, 0], range=["#fc8d62", "#66c2a5"]),
-                ),
-                order=alt.Order(f"{TARGET}:N", sort="descending"),
-                tooltip=[col, TARGET, "count()"],
-            )
-        )
-        rule = (
-            alt.Chart(pd.DataFrame({"overall_rate": [overall_rate]}))
-            .mark_rule(strokeDash=[4, 4], size=1.5)
-            .encode(x="overall_rate:Q")
-        )
-
-        charts.append(
-            (bars + rule).properties(
-                width=260,
-                height=alt.Step(30),
-                title=col.replace("_", " "),
-            )
-        )
-
-    chart_rows = [
-        alt.hconcat(*charts[i : i + 2], spacing=50) for i in range(0, len(charts), 2)
-    ]
-
     categorical_figure_path = figure_to / "categorical_distribution.png"
-    alt.vconcat(*chart_rows, spacing=30).resolve_scale(color="shared").save(
+    plot_categorical_distributions(train_df, cat_cols, target=TARGET).save(
         str(categorical_figure_path), scale_factor=2
     )
     click.echo(f"Saved {categorical_figure_path}")
