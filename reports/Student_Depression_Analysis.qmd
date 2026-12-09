@@ -1,10 +1,18 @@
 ---
 title: "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors"
 author:
-  - Isaac Wu
-  - Quinn Scheider
-  - Ankit Chhikara
-  - Shrey Mudgal
+  - name: Isaac Wu
+    affiliations:
+      - name: "UBC MDS (2026–2027)"
+  - name: Quinn Scheider
+    affiliations:
+      - name: "UBC MDS (2026–2027)"
+  - name: Ankit Chhikara
+    affiliations:
+      - name: "UBC MDS (2026–2027)"
+  - name: Shrey Mudgal
+    affiliations:
+      - name: "UBC MDS (2026–2027)"
 jupyter: python3
 bibliography: references.bib
 execute:
@@ -14,6 +22,7 @@ execute:
 ---
 
 ```{python}
+import numpy as np
 import pandas as pd
 
 # results saved by the scripts; the report computes nothing new
@@ -50,6 +59,19 @@ n_missed_pct = 100 * n_false_negatives / (n_false_negatives + int(confusion_matr
 min_coef = coefficients["Coefficient"].min()
 max_coef = coefficients["Coefficient"].max()
 
+# individual coefficients quoted in the result discussion
+single_coef = coefficients.loc["categorical__Relationship_status_Single", "Coefficient"]
+relationship_coef = coefficients.loc[
+    "categorical__Relationship_status_In a Relationship", "Coefficient"
+]
+unmarried_coef = coefficients.loc["categorical__Marital_status_Unmarried", "Coefficient"]
+married_coef = coefficients.loc["categorical__Marital_status_Married", "Coefficient"]
+rich_coef = coefficients.loc[
+    "categorical__Family_background_Rich class", "Coefficient"
+]
+no_friends_coef = coefficients.loc["categorical__friend_circle_No", "Coefficient"]
+no_friends_or = np.exp(no_friends_coef)
+
 health_by_depression = train_df.groupby("Health_condition")["Depression"].agg(["size", "sum"])
 good_yes = int(health_by_depression.loc["Good", "sum"])
 critical_no = int(health_by_depression.loc["Critical", "size"] - health_by_depression.loc["Critical", "sum"])
@@ -59,12 +81,14 @@ critical_no = int(health_by_depression.loc["Critical", "size"] - health_by_depre
 
 To summarize, this study analyzes the Student Depression Dataset - comprising `{python} f"{n_samples:,}"` student records across `{python} n_features` demographic, socioeconomic, academic, and personal well-being features - to identify key risk factors and predict depression status. Following data cleaning and an 80/20 train-test split to prevent data leakage, exploratory data analysis revealed an imbalanced target distribution alongside noticeable distributional shifts across academic and personal indicators such as CGPA and health status. Using a leak-free preprocessing pipeline evaluated via 5-fold stratified cross-validation, a logistic regression classifier achieved `{python} f"{accuracy:.1%}"` accuracy (`{python} f"{precision:.3f}"` precision, `{python} f"{recall:.3f}"` recall, and a `{python} f"{f1:.3f}"` F1-score) on the held-out test set, substantially outperforming the `{python} f"{baseline_accuracy:.1%}"` majority-class baseline. Model coefficients identified personal health condition as the strongest predictor—with critical health elevating depression risk and good health reducing it—followed by relationship status, marital status, family background, and social circle, highlighting the importance of prioritizing recall in future iterations to ensure at-risk students are reliably identified.
 
+Two caveats temper these results. First, one predictor is nearly deterministic of the label in this sample: every student in the "Critical" health-condition category was labeled as depressed and every student in the "Good" category was labeled as not depressed, so the model may be recovering how the label was constructed rather than a genuinely independent signal, and its performance would likely drop where health ratings are collected separately from the depression label. Second, the held-out test set was drawn from the same single-institution survey as the training data, so these findings describe this dataset rather than student populations at large.
+
 # Introduction
 
 Student mental health is a critical factor influencing academic performance, retention, and overall well-being in higher education.
 Understanding which demographic, academic, social, and lifestyle variables correlate with student depression enables universities to identify at-risk individuals early and allocate targeted support resources effectively.
 
-In this analysis, we examine the **Student Depression Dataset** (`{python} f"{n_samples:,}"` student records across `{python} n_features` features), which captures demographic attributes (`Gender`, `Age`, `Home_division`), socioeconomic and living conditions (`Family_background`, `Living_style`, `Cost_without_study`), academic standing (`Current_semester`, `CGPA`), and personal well-being indicators (`Relationship_status`, `Marital_status`, `friend_circle`, `Health_condition`). Such survey-based samples are commonly used to estimate the prevalence and correlates of student mental health [@auerbach2018].
+In this analysis, we examine the **Student Depression Dataset** (`{python} f"{n_samples:,}"` student records across `{python} n_features` features), which captures demographic attributes (`Gender`, `Age`, `Home division`), socioeconomic and living conditions (`Family background`, `Living style`, `Cost without study`), academic standing (`Current semester`, `CGPA`), and personal well-being indicators (`Relationship status`, `Marital status`, `Friend circle`, `Health condition`). Such survey-based samples are commonly used to estimate the prevalence and correlates of student mental health [@auerbach2018].
 Specifically, this study addresses the following research question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features accurately predict a student's recorded depression label (Depression: Yes vs. No) in this survey dataset?
 Note that this predictive task aims solely to classify the binary outcome label recorded in the dataset for early risk screening, rather than providing a clinical or medical diagnosis of depression.
 
@@ -76,12 +100,12 @@ Data source: Student Depression Detection Dataset, by mkhoirulmustaqim [@mkhoiru
 1. **Data Acquisition (`data/raw/`):** Download the raw CSV dataset from its source URL and save an unmodified copy to `../data/raw/Student_Depression_Dataset.csv`.
 2. **Data Wrangling & Cleaning (`data/processed/`):** Standardize column names, verify data types, check for missing values or duplicate rows, encode the binary target variable (`Depression`: `Yes` $\rightarrow 1$, `No` $\rightarrow 0$), and export the cleaned dataset to `../data/processed/student_depression_clean.csv`.
 3. **Train-Test Split (The Golden Rule):** Partition the dataset into an **80% training set** ($n = `{python} f"{n_train:,}"`$) and a **20% held-out test set** ($n = `{python} f"{n_test:,}"`$) prior to conducting any exploratory data analysis, summary statistics, or feature transformations. The test set remains strictly untouched until final model evaluation.
-4. **Exploratory Data Analysis (Training Set Only):** Compute summary statistics and generate Altair visualizations on `train_df` to inspect class balance, numerical feature skewness, and depression rates across categorical subgroups.
+4. **Exploratory Data Analysis (Training Set Only):** Compute summary statistics and generate Altair visualizations on the training set to inspect class balance, numerical feature skewness, and depression rates across categorical subgroups.
 5. **Model Training, Cross-Validation, and Evaluation:** Build a `scikit-learn` `ColumnTransformer` preprocessing pipeline inside `Pipeline` objects to avoid validation leakage, compare a logistic regression classifier against a majority-class baseline via 5-fold stratified cross-validation, and evaluate the top-performing model on the held-out test set. All modeling is implemented with the `scikit-learn` library [@pedregosa2011].
 
 ## Model Selection and Evaluation Metrics
 
-* **Dummy Classifier (`most_frequent`):** Serves as a naive baseline predicting the majority class (`No`) for every student.
+* **Dummy Classifier (most frequent class):** Serves as a naive baseline predicting the majority class (`No`) for every student.
 * **Logistic Regression (Standard):** Models the log-odds of depression as a linear combination of standardized numerical features and encoded categorical indicators, offering direct interpretability via odds ratios.
 
 # Data Loading, Initial Inspection and Preprocessing
@@ -98,7 +122,7 @@ The cleaning and splitting scripts prepare the processed dataset and training/te
 
 # Exploratory Data Analysis (EDA)
 
-Following the train-test split, we conduct exploratory data analysis exclusively on the training set (train_df, $n = `{python} f"{n_train:,}"`$) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.
+Following the train-test split, we conduct exploratory data analysis exclusively on the training set ($n = `{python} f"{n_train:,}"`$) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.
 
 ![Distribution of target variable (Depression)](../results/figures/target_distribution.png){#fig-target-distribution width="55%"}
 
@@ -166,11 +190,23 @@ pd.read_csv("../results/tables/coefficients.csv")
 
 @tbl-coefficients shows the five most negative and five most positive coefficients from the logistic regression model. Health condition had the largest coefficient in both directions, ranging from `{python} f"{min_coef:.2f}"` to `{python} f"{max_coef:+.2f}"` across the categories shown. Holding the other predictors constant, this means the model assigned very different odds of a Yes depression label depending on the student's health-condition category. This pattern is consistent with our exploratory analysis, where `{python} good_yes` students in the "Good" category had a Yes label, while `{python} critical_no` students in the "Critical" category did not.
 
+## Which Variables Correlate with Student Depression
+
+Beyond the overall accuracy, the more substantive question is which variables are associated with the depression label. Read in descending order of magnitude, @tbl-coefficients points to four groups of predictors.
+
+Health condition is by far the strongest. All four health categories were retained in the encoded model, so their coefficients are contrasts against the average of the four rather than against a single omitted reference level. The contrast between "Good" and "Critical" health is therefore enormous: the fitted coefficient of `{python} f"{min_coef:.2f}"` for "Good" and `{python} f"{max_coef:+.2f}"` for "Critical" imply odds ratios of roughly `{python} f"{np.exp(min_coef):.3f}"` and `{python} f"{np.exp(max_coef):,.0f}"`. This is far larger than any other effect in the model and, as discussed below, is almost certainly an artifact of how the label and this feature were measured.
+
+Relationship status is the next most influential variable: being single carries a positive coefficient of `{python} f"{single_coef:.2f}"`, whereas being in a relationship carries a negative coefficient of `{python} f"{relationship_coef:.2f}"`. Marital status follows the same direction, with "Unmarried" positive (`{python} f"{unmarried_coef:.2f}"`) and "Married" negative (`{python} f"{married_coef:.2f}"`), and family background contributes a further negative association for students from the "Rich class" (`{python} f"{rich_coef:.2f}"`). Having no friend circle is the remaining categorical signal in the table, with a coefficient of `{python} f"{no_friends_coef:.2f}"`, i.e. an odds ratio of about `{python} f"{no_friends_or:.2f}"`.
+
+The numerical and geographic variables (age, current semester, CGPA, cost of studies, and home division) do not appear among the ten largest coefficients in either direction. That does not prove they are unrelated to depression, but their contribution to this linear model is smaller than the social and health variables above. Note also that the numeric features were standardized while the categorical indicators were not, so coefficient magnitudes are directly comparable only within the categorical features; the ranking across the two blocks should be read as indicative rather than exact.
+
 ## Limitations and implications
 
 In the training data, every record in the "Critical" health-condition category was labeled "Yes" for depression, and every record in the "Good" category was labeled "No." This close alignment may help explain why logistic regression achieved a test F1 score of `{python} f"{f1:.3f}"`. Our interpretation assumes that health condition was measured independently of the depression label and would be available at prediction time. If the health-condition rating incorporated information used to assign the depression label, the reported score could overstate performance in settings where that information is unavailable.
 
 The held-out test set came from the same dataset as the training set, so we do not know how well the model would perform at other institutions. The model's recall of `{python} f"{recall:.3f}"` also means it missed about `{python} f"{n_missed_pct:.0f}%"` of test records labeled "Yes." A next step would be to evaluate the model on a deeper level and look at whether a different decision improves the recall while keeping false positives at a lower rate than the results originally showed.
+
+Taken together, these limitations bound the answer to our research question. The features in this survey can predict the recorded depression label accurately within this dataset, but the health-condition result in particular should be read as an association in these data rather than evidence that poor health independently causes depression or can alone predict it in a new population.
 
 # Acknowledgements
 
