@@ -28,3 +28,5 @@
   through the coefficient table by magnitude.
   Also added a closing paragraph to `## Limitations and implications` that links those
   limits back to the research question. https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/78
+
+- **TA, Milestone 2:** The README lacked clear instructions on preparing raw data, processing it, and running the analysis in the container with exact commands. Replaced the manual script list with a clear description of each pipeline stage and designated data/output folders, plus exact `docker compose run --rm analysis-env` commands (`make all`, `make clean`, and `pytest`). ([#PR_NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/PR_NUMBER))
