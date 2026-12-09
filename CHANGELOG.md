@@ -5,8 +5,7 @@
 - **Peer review (Eshadhi, Milestone 3), point 1:** The report listed the four authors
   but gave no affiliation. Added an `affiliations:` block to the YAML front matter so
   every author now carries "UBC MDS (2026–2027)" in both the HTML and PDF renders.
-  Verified each affiliation line fits its author column without wrapping or overlap. https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/78
-
+  Verified each affiliation line fits its author column without wrapping or overlap. ([#2](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2#issuecomment-7546146491) [report lines 3–15](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24/blob/fix-peer-review-and-milestone-1/reports/Student_Depression_Analysis.qmd#L3-L15)) https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/78
 
 - **TA, Milestone 1, rubric 5.1 (`-0.25`):** "no explanation about limitations of
   this analyses." The Summary ended on the model's strengths with no mention of what
