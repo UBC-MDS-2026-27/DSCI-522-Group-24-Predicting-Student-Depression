@@ -1,5 +1,5 @@
 """Validate the raw student depression CSV and write stratified train/test splits."""
-
+import sys
 from pathlib import Path
 
 import click
@@ -8,6 +8,8 @@ from pandas.api.types import is_float_dtype, is_integer_dtype, is_string_dtype
 from sklearn.model_selection import train_test_split
 
 from clean_split_data import LABELS, TARGET, TEST_FILENAME, TEST_SIZE, TRAIN_FILENAME
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from src.validate_target_prevalence import validate_target_prevalence
 
 NUMERIC_RANGES = {
     "Age": (17, 28),
@@ -135,13 +137,10 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
         )
 
     # 9. Expected target distribution: the reference positive share is about 27%.
-    positive_share = data[TARGET].eq("Yes").mean()
-    lower, upper = EXPECTED_POSITIVE_SHARE
-    if not lower <= positive_share <= upper:
-        raise click.ClickException(
-            f"Depression prevalence {positive_share:.1%} is outside "
-            f"the expected range of {lower:.0%} to {upper:.0%}."
-        )
+    try:
+        validate_target_prevalence(data[TARGET], *EXPECTED_POSITIVE_SHARE)
+    except ValueError as error:
+        raise click.ClickException(str(error)) from error
 
     data[TARGET] = data[TARGET].map(LABELS)
     train, test = train_test_split(
