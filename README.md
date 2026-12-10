@@ -45,106 +45,22 @@ Download the project image:
 docker compose pull
 ```
 
-Run the following commands from the repository root. Each
-`docker compose run --rm` command starts a temporary container with the project
-environment and removes it when the command finishes.
+### Running the analysis
 
-#### 1. Download the raw data
+All analysis commands run inside the Docker container from the repository root using `docker compose run --rm analysis-env`, which starts a temporary container with the project environment and removes it when finished.
 
-The script saves the CSV to `data/raw/Student_Depression_Dataset.csv`. It
-downloads the public Kaggle dataset with `kagglehub` if the file is not already
-present; downloading requires an internet connection.
+The automated `Makefile` pipeline runs five stages in order. First, it downloads the raw dataset into `data/raw/Student_Depression_Dataset.csv`. Second, it validates the raw data and writes an 80/20 stratified training and test split to `data/processed/depression_train.csv` and `data/processed/depression_test.csv`. Third, it runs exploratory data analysis on the training split, saving figures to `results/figures/` and summary tables to `results/tables/`. Fourth, it fits and cross-validates the classifiers, saving the fitted models to `results/models/depression_classifier.pickle` and model tables to `results/tables/`, then evaluates them on the test split. Finally, it renders `reports/Student_Depression_Analysis.qmd` and publishes the HTML report to `docs/index.html`.
+
+To run the entire analysis pipeline from raw data download through report publication, run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/download_data.py \
-  --write-to data/raw
+docker compose run --rm analysis-env make all
 ```
 
-#### 2. Validate and split the data
-
-This script runs the data validation checks, then creates the stratified
-training and test files in `data/processed/`. The `--seed` option makes the
-split reproducible.
+To remove all generated data, figures, tables, models, and rendered reports so you can rerun the pipeline from scratch (while keeping `docs/` for GitHub Pages), run:
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/validate_split_data.py \
-  --raw-data data/raw/Student_Depression_Dataset.csv \
-  --data-to data/processed \
-  --seed 42
-```
-
-`clean_split_data.py` is an alternative that creates the same training and test
-files without the validation checks. Do not run both split scripts in the
-pipeline, because each writes the same output files. To use the alternative,
-run:
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/clean_split_data.py \
-  --raw-data data/raw/Student_Depression_Dataset.csv \
-  --data-to data/processed \
-  --seed 42
-```
-
-#### 3. Generate exploratory figures and tables
-
-The EDA script reads only the training data and saves its figures and tables
-under `results/`.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/eda.py \
-  --training-data data/processed/depression_train.csv \
-  --figure-to results/figures \
-  --table-to results/tables
-```
-
-#### 4. Fit and compare the classifiers
-
-The fitting script runs five-fold cross-validation on the training data, then
-saves the fitted models and model tables.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/fit_classifier.py \
-  --training-data data/processed/depression_train.csv \
-  --model-to results/models \
-  --table-to results/tables \
-  --seed 42
-```
-
-#### 5. Evaluate on the held-out test data
-
-The evaluation script reads the test split and fitted models, then saves the
-test metrics, confusion-matrix tables, and figure.
-
-```bash
-docker compose run --rm analysis-env uv run python scripts/evaluate_classifier.py \
-  --test-data data/processed/depression_test.csv \
-  --model-from results/models/depression_classifier.pickle \
-  --figure-to results/figures \
-  --table-to results/tables
-```
-
-#### 6. Render and publish the report
-
-The report reads the figures and tables generated above. The repository's
-[`_quarto.yml`](_quarto.yml) already includes `reports/*.qmd`, so no report path
-is needed:
-
-```bash
-docker compose run --rm analysis-env uv run quarto render
-```
-
-Quarto writes the HTML and PDF reports next to their source in `reports/`. The
-HTML is self-contained. Copy it to `docs/index.html` to update the version
-published on GitHub Pages:
-
-```bash
-cp reports/Student_Depression_Analysis.html docs/index.html
-```
-
-In PowerShell, use:
-
-```powershell
-Copy-Item reports/Student_Depression_Analysis.html docs/index.html
+docker compose run --rm analysis-env make clean
 ```
 
 ## Tests
