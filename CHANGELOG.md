@@ -29,6 +29,10 @@
   Also added a closing paragraph to `## Limitations and implications` that links those
   limits back to the research question. https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/78
 
+- ## Fixed by Quinn Scheider
+
+- **Peer review (@grahamgreene88), point 3.** The report used mean validation F1 to support a claim about stability across folds. Updated the Model Training section to report mean F1 for the baseline comparison and the fold standard deviation for variability. [Peer review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2#issuecomment-7613172507) · [Report source](reports/Student_Depression_Analysis.qmd#L159)
+
 ## Fixed - 2026-12-10 by Ankit Chhikara
 
 - **Peer review (Nei112, Milestone 3), point 3:** "The report source reads
