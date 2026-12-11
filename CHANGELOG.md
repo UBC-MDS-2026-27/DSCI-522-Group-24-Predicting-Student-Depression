@@ -29,5 +29,26 @@
   Also added a closing paragraph to `## Limitations and implications` that links those
   limits back to the research question. https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/78
 
+## Fixed - 2026-12-10 by Ankit Chhikara
+
+- **Peer review (Nei112, Milestone 3), point 3:** "The report source reads
+  student_depression_clean.csv, but both splitting scripts only save the training and
+  test CSVs... If it is deleted or the raw data changes, the report could fail or use
+  an outdated file." `scripts/validate_split_data.py` now saves the validated, encoded
+  dataset to `data/processed/student_depression_clean.csv` in the same step that writes
+  the training and test splits, and the new `Makefile` lists it as an input of the
+  report, so `make clean` followed by `make all` regenerates it from the raw data.
+  ([#2](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2),
+  [validate_split_data.py](scripts/validate_split_data.py), [Makefile](Makefile))
+
+- **Peer review (Nei112, Milestone 3), point 1:** "The GitHub Pages link currently shows
+  the Quarto source, including the YAML header and Python code, instead of a formatted
+  report." `docs/index.html` held a copy of the `.qmd` file. The `publish` target of the
+  new `Makefile` renders the report and copies the rendered HTML to `docs/index.html`
+  (with `docs/.nojekyll`), and `docs/index.html` is now the rendered report with its
+  figures, tables and computed values.
+  ([#2](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2),
+  [Makefile](Makefile), [docs/index.html](docs/index.html))
+
 ## Fixed - 2026-12-09 by Isaac Wuu
 - **TA, Milestone 2:** The README lacked clear instructions on preparing raw data, processing it, and running the analysis in the container with exact commands. Replaced the manual script list with a clear description of each pipeline stage and designated data/output folders, plus exact `docker compose run --rm analysis-env` commands (`make all`, `make clean`, and `pytest`). ([#PR_NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/PR_NUMBER))

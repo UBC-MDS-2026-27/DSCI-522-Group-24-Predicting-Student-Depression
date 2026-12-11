@@ -42,6 +42,7 @@ CATEGORY_LEVELS = {
 MAX_MISSING_SHARE = 0.0
 EXPECTED_POSITIVE_SHARE = (0.20, 0.35)
 CORRELATION_THRESHOLD = 0.90
+CLEAN_FILENAME = "student_depression_clean.csv"
 
 
 @click.command()
@@ -143,6 +144,11 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
         raise click.ClickException(str(error)) from error
 
     data[TARGET] = data[TARGET].map(LABELS)
+
+    # Save the validated, encoded data in full; the report previews it and
+    # quotes its size, so it must come from the pipeline, not be committed.
+    data_to.mkdir(parents=True, exist_ok=True)
+    data.to_csv(data_to / CLEAN_FILENAME, index=False)
     train, test = train_test_split(
         data, test_size=TEST_SIZE, random_state=seed, stratify=data[TARGET]
     )
@@ -181,7 +187,6 @@ def main(raw_data: Path, data_to: Path, seed: int) -> None:
             f"Warning: high feature–feature correlations: {flagged_pairs}", err=True
         )
 
-    data_to.mkdir(parents=True, exist_ok=True)
     train.to_csv(data_to / TRAIN_FILENAME, index=False)
     test.to_csv(data_to / TEST_FILENAME, index=False)
     click.echo(
