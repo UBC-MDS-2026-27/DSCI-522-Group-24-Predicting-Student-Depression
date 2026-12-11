@@ -13,7 +13,9 @@ side to ``--figure-to/confusion_matrices.png``. Precision, recall and F1 all use
 depression as the positive class.
 """
 
+import os
 import pickle
+import sys
 from pathlib import Path
 
 import click
@@ -26,6 +28,10 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
+
+# let Python find the src folder, one level up from this script
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.make_confusion_table import make_confusion_table
 
 TARGET = "Depression"
 RESULTS_FILENAME = "test_results.csv"
@@ -100,18 +106,7 @@ def main(test_data: Path, model_from: Path, figure_to: Path, table_to: Path) -> 
     # predicted one once it is out of its caption, so save the counts too.
     for name, predictions in test_predictions.items():
         table_path = table_to / f"confusion_matrix_{name.replace(' ', '_').lower()}.csv"
-        (
-            # a model that predicts only one class would otherwise lose the
-            # other column, and the two models' tables would not line up
-            pd.crosstab(
-                pd.Categorical(y_test, categories=[0, 1]),
-                pd.Categorical(predictions, categories=[0, 1]),
-                rownames=["True label"],
-                dropna=False,
-            )
-            .rename(columns={0: "Predicted no depression", 1: "Predicted depression"})
-            .to_csv(table_path)
-        )
+        make_confusion_table(y_test, predictions).to_csv(table_path)
         click.echo(f"Saved {table_path}")
 
     figure_to.mkdir(parents=True, exist_ok=True)
