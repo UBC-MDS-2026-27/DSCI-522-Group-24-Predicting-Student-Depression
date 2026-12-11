@@ -156,7 +156,7 @@ pd.read_csv("../results/tables/describe_categorical_train.csv", index_col=0).T
 
 # Model Training
 
-We compared logistic regression against a majority/most frequent class baseline using 5-fold stratified cross-validation on the training data. @tbl-cv-results reports the mean validation F1 score for the depression class across the five folds, along with the standard deviation across folds. Logistic regression reached a mean validation F1 of `{python} f"{cv_scores.loc['Logistic regression', 'Mean validation F1']:.3f}"`, well above the baseline, indicating that the model's performance is stable across folds rather than driven by one favourable split.
+We compared logistic regression against a majority/most frequent class baseline using 5-fold stratified cross-validation on the training data. @tbl-cv-results reports the mean validation F1 score for the depression class across the five folds, along with the standard deviation across folds. Logistic regression achieved a mean validation F1 of `{python} f"{cv_scores.loc['Logistic regression', 'Mean validation F1']:.3f}"`, which was higher than the majority-class baseline. Its standard deviation across the five folds was `{python} f"{cv_scores.loc['Logistic regression', 'SD across folds']:.3f}"`, indicating little variation in F1 across these folds.
 
 # Results
 
