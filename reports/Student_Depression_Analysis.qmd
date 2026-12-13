@@ -133,7 +133,7 @@ Next, we examine the distributions of numeric data and categorical features. @tb
 ```{python}
 #| label: tbl-description-numeric-train-df
 #| tbl-cap: "Description of numerical features"
-pd.read_csv("../results/tables/describe_numeric_train.csv", index_col=0)
+pd.read_csv("../results/tables/describe_numeric_train.csv", index_col=0).round(2)
 ```
 
 ```{python}
@@ -165,13 +165,13 @@ We compared logistic regression against a majority/most frequent class baseline 
 ```{python}
 #| label: tbl-cv-results
 #| tbl-cap: "F1 scores for the depression class across five stratified validation folds."
-pd.read_csv("../results/tables/cv_results.csv", index_col=0)
+cv_scores.round(3)
 ```
 
 ```{python}
 #| label: tbl-test-results
 #| tbl-cap: "Held-out test performance. Precision, recall, and F1 use depression as the positive class."
-pd.read_csv("../results/tables/test_results.csv", index_col=0)
+test_scores.round(3)
 ```
 
 ![Held-out test confusion matrices. Each cell shows the number of students for the corresponding actual and predicted labels.](../results/figures/confusion_matrices.png){#fig-confusion-matrices width="85%"}
@@ -185,7 +185,7 @@ Overall, the F1-score of `{python} f"{f1:.3f}"` reflects a strong balance betwee
 ```{python}
 #| label: tbl-coefficients
 #| tbl-cap: "Five most negative and five most positive logistic regression coefficients."
-pd.read_csv("../results/tables/coefficients.csv")
+coefficients.reset_index().round(2)
 ```
 
 @tbl-coefficients shows the five most negative and five most positive coefficients from the logistic regression model. Health condition had the largest coefficient in both directions, ranging from `{python} f"{min_coef:.2f}"` to `{python} f"{max_coef:+.2f}"` across the categories shown. Holding the other predictors constant, this means the model assigned very different odds of a Yes depression label depending on the student's health-condition category. This pattern is consistent with our exploratory analysis, where `{python} good_yes` students in the "Good" category had a Yes label, while `{python} critical_no` students in the "Critical" category did not.

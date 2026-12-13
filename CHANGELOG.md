@@ -35,6 +35,14 @@
 
 ## Fixed - 2026-12-10 by Ankit Chhikara
 
+- **Peer review (grahamgreene88, Milestone 3), point 2:** "Tables 2, 4, 5 and 6 have
+  unrounded float values that have many extra decimal places." The report now rounds
+  the numerical summary and the coefficients to 2 decimals, and the cross-validation
+  and test scores to 3 decimals, the same precision the text uses. The CSV files in
+  `results/tables/` keep full precision, so no calculation is affected.
+  ([Peer review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2#issuecomment-7613172507),
+  [report source](reports/Student_Depression_Analysis.qmd))
+
 - **Peer review (Nei112, Milestone 3), point 3:** "The report source reads
   student_depression_clean.csv, but both splitting scripts only save the training and
   test CSVs... If it is deleted or the raw data changes, the report could fail or use
