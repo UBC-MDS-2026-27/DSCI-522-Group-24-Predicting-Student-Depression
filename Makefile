@@ -44,6 +44,7 @@ test:
 # download the raw data from Kaggle
 $(RAW_DATA): scripts/download_data.py
 	uv run python scripts/download_data.py --write-to data/raw
+	touch $(RAW_DATA)
 
 # validate the raw data, save the cleaned data and the 80/20 train/test split
 $(TRAIN_DATA) $(TEST_DATA) $(CLEAN_DATA) &: $(RAW_DATA) scripts/validate_split_data.py scripts/clean_split_data.py src/validate_target_prevalence.py
@@ -80,7 +81,7 @@ docs/index.html: $(REPORT).html
 # delete everything the pipeline made, but keep docs/ for GitHub Pages
 clean:
 	rm -rf data/raw data/processed
-	rm -rf results/figures results/tables results/models
-	rm -rf $(REPORT).html $(REPORT).pdf $(REPORT)_files
+	rm -rf results
+	rm -rf $(REPORT).html $(REPORT).pdf $(REPORT).typ $(REPORT)_files
 	rm -rf .quarto .pytest_cache __pycache__ scripts/__pycache__ src/__pycache__ tests/__pycache__
 	rm -f reports/*.quarto_ipynb
