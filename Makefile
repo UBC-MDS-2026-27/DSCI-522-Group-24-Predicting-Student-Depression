@@ -31,10 +31,13 @@ EVAL_FIGURES = results/figures/confusion_matrices.png
 
 .PHONY: all publish clean test
 
-# run the whole analysis, from downloading the data to publishing the report
-all: publish $(REPORT).pdf
+# delete a target if its command fails partway, so the next make rebuilds it
+.DELETE_ON_ERROR:
 
-# copy the rendered HTML report to docs/ for GitHub Pages
+# run the whole analysis, from downloading the data to building the website
+all: publish
+
+# build the website in docs/ for GitHub Pages
 publish: docs/index.html
 
 # run the unit tests of the functions in src/
@@ -62,26 +65,16 @@ $(MODEL) $(FIT_TABLES) &: $(TRAIN_DATA) scripts/fit_classifier.py src/split_feat
 $(EVAL_TABLES) $(EVAL_FIGURES) &: $(TEST_DATA) $(MODEL) scripts/evaluate_classifier.py src/make_confusion_table.py
 	uv run python scripts/evaluate_classifier.py --test-data $(TEST_DATA) --model-from $(MODEL) --figure-to results/figures --table-to results/tables
 
-# render the HTML report from the Quarto source and every result it shows
-$(REPORT).html: $(REPORT).qmd reports/references.bib _quarto.yml $(CLEAN_DATA) $(TRAIN_DATA) $(TEST_DATA) \
+# render the whole website (home page, HTML and PDF report, about page) into docs/
+docs/index.html: _quarto.yml .nojekyll index.qmd README.md about.qmd $(REPORT).qmd reports/references.bib \
+		$(CLEAN_DATA) $(TRAIN_DATA) $(TEST_DATA) \
 		$(EDA_FIGURES) $(EDA_TABLES) $(FIT_TABLES) $(EVAL_TABLES) $(EVAL_FIGURES)
-	uv run quarto render $(REPORT).qmd --to html
+	uv run quarto render
 
-# render the PDF version of the report from the same inputs
-$(REPORT).pdf: $(REPORT).qmd reports/references.bib _quarto.yml $(CLEAN_DATA) $(TRAIN_DATA) $(TEST_DATA) \
-		$(EDA_FIGURES) $(EDA_TABLES) $(FIT_TABLES) $(EVAL_TABLES) $(EVAL_FIGURES)
-	uv run quarto render $(REPORT).qmd --to typst
-
-# publish the HTML report to docs/ for GitHub Pages
-docs/index.html: $(REPORT).html
-	mkdir -p docs
-	cp $(REPORT).html docs/index.html
-	touch docs/.nojekyll
-
-# delete everything the pipeline made, but keep docs/ for GitHub Pages
+# delete everything the pipeline made, including the website in docs/
 clean:
 	rm -rf data/raw data/processed
-	rm -rf results
+	rm -rf results docs
 	rm -rf $(REPORT).html $(REPORT).pdf $(REPORT).typ $(REPORT)_files
 	rm -rf .quarto .pytest_cache __pycache__ scripts/__pycache__ src/__pycache__ tests/__pycache__
 	rm -f reports/*.quarto_ipynb

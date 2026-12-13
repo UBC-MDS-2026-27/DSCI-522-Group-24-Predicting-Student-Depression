@@ -129,7 +129,7 @@ The cleaning and splitting scripts prepare the processed dataset and training/te
 
 Following the train-test split, we conduct exploratory data analysis exclusively on the training set ($n = `{python} f"{n_train:,}"`$) to prevent data leakage. Specifically, we examine the class balance of the target variable (Depression) alongside the summary statistics and distributions of numerical and categorical features to identify key risk patterns and inform our preprocessing pipeline.
 
-![Distribution of target variable (Depression)](../results/figures/target_distribution.png){#fig-target-distribution width="55%"}
+![Distribution of target variable (Depression)](../results/figures/target_distribution.png){#fig-target-distribution width="55%" fig-alt="Bar chart of the training data by depression status. The bar for students without depression is almost three times as tall as the bar for students with depression."}
 
 @fig-target-distribution shows the class distribution of the target variable. The dataset is not balanced: `{python} f"{pct_yes:.1f}%"` of training records have depression, compared with `{python} f"{pct_no:.1f}%"` without it. A class-weighted model may help address this imbalance.
 
@@ -151,13 +151,13 @@ pd.read_csv("../results/tables/describe_categorical_train.csv", index_col=0).T
 
 ## Data Distribution of Numeric Variables Grouped by Depression Status
 
-![Distribution of numeric variables](../results/figures/numeric_distribution.png){#fig-numeric-distribution width="80%"}
+![Distribution of numeric variables](../results/figures/numeric_distribution.png){#fig-numeric-distribution width="80%" fig-alt="Density plots and box plots of age, current semester, CGPA, and cost without study, split by depression status. The two groups overlap closely for every variable; CGPA is slightly lower for students with depression."}
 
 @fig-numeric-distribution shows the distribution of each numeric variable grouped by depression status. The distribution of `CGPA` appears to differ by depression status.
 
 ## Data Distribution of Categorical Variables Grouped by Depression Status
 
-![Distribution of categorical variables](../results/figures/categorical_distribution.png){#fig-categorical-distribution width="95%"}
+![Distribution of categorical variables](../results/figures/categorical_distribution.png){#fig-categorical-distribution width="95%" fig-alt="Stacked bar charts of the share of students with depression in each category of eight variables, with a dashed line at the overall share. Health condition differs most: no students in good health and all students in critical health have depression. Single and unmarried students are above the overall share."}
 
 @fig-categorical-distribution shows the distribution of each categorical variable grouped by depression status. The health-condition, marital-status, and relationship-status categories appear to be associated with depression in this dataset.
 
@@ -181,7 +181,7 @@ cv_scores.round(3)
 test_scores.round(3)
 ```
 
-![Held-out test confusion matrices. Each cell shows the number of students for the corresponding actual and predicted labels.](../results/figures/confusion_matrices.png){#fig-confusion-matrices width="85%"}
+![Held-out test confusion matrices. Each cell shows the number of students for the corresponding actual and predicted labels.](../results/figures/confusion_matrices.png){#fig-confusion-matrices width="85%" fig-alt="Two confusion matrices for the test data. The majority-class baseline predicts no depression for every student. Logistic regression classifies most students in both classes correctly, with more false negatives than false positives."}
 
 # Result Discussion
 

@@ -14,9 +14,9 @@ On the held-out test set, logistic regression achieved an accuracy of 0.971, pre
 
 **Limitations:** Health-condition categories are strongly associated with the depression labels in this dataset and may inflate model performance. This possible source of target leakage warrants further investigation. This model is for an academic project only and must not be used to diagnose depression or make decisions about an individual's care.
 
-## Report
+## Website and report
 
-Read the [published HTML report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/). The editable [Quarto source](reports/Student_Depression_Analysis.qmd) is also available. The optional PDF is generated when you run `make all`.
+The [project website](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/) shows this README, the report, and a page about the team. Read the report as a [web page](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/reports/Student_Depression_Analysis.html) or as a [PDF](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/reports/Student_Depression_Analysis.pdf). The editable [Quarto source](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/reports/Student_Depression_Analysis.qmd) is also available.
 
 ## Usage
 
@@ -49,15 +49,15 @@ docker compose pull
 
 All analysis commands run inside the Docker container from the repository root using `docker compose run --rm analysis-env`, which starts a temporary container with the project environment and removes it when finished.
 
-The automated `Makefile` pipeline runs five stages in order. First, it downloads the raw dataset into `data/raw/Student_Depression_Dataset.csv`. Second, it validates the raw data and writes an 80/20 stratified training and test split to `data/processed/depression_train.csv` and `data/processed/depression_test.csv`. Third, it runs exploratory data analysis on the training split, saving figures to `results/figures/` and summary tables to `results/tables/`. Fourth, it fits and cross-validates the classifiers, saving the fitted models to `results/models/depression_classifier.pickle` and model tables to `results/tables/`, then evaluates them on the test split. Finally, it renders `reports/Student_Depression_Analysis.qmd` and publishes the HTML report to `docs/index.html`.
+The automated `Makefile` pipeline runs five stages in order. First, it downloads the raw dataset into `data/raw/Student_Depression_Dataset.csv`. Second, it validates the raw data and writes an 80/20 stratified training and test split to `data/processed/depression_train.csv` and `data/processed/depression_test.csv`. Third, it runs exploratory data analysis on the training split, saving figures to `results/figures/` and summary tables to `results/tables/`. Fourth, it fits and cross-validates the classifiers, saving the fitted models to `results/models/depression_classifier.pickle` and model tables to `results/tables/`, then evaluates them on the test split. Finally, it builds the project website in `docs/`, including the HTML and PDF versions of the report in `docs/reports/`.
 
-To run the entire analysis pipeline from raw data download through report publication, run:
+To run the entire analysis pipeline, from downloading the raw data to building the website, run:
 
 ```bash
 docker compose run --rm analysis-env make all
 ```
 
-To remove all generated data, figures, tables, models, and rendered reports so you can rerun the pipeline from scratch (while keeping `docs/` for GitHub Pages), run:
+To remove all generated data, figures, tables, models, and the website in `docs/` so you can rerun the pipeline from scratch, run:
 
 ```bash
 docker compose run --rm analysis-env make clean
@@ -65,7 +65,7 @@ docker compose run --rm analysis-env make clean
 
 ## Tests
 
-The functions in [`src/`](src) are unit tested in [`tests/`](tests) with [pytest](https://docs.pytest.org/). Run the tests from the repository root with `python -m`, so that Python can find the `src` package:
+The functions in [`src/`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/tree/main/src) are unit tested in [`tests/`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/tree/main/tests) with [pytest](https://docs.pytest.org/). Run the tests from the repository root with `python -m`, so that Python can find the `src` package:
 
 ```bash
 docker compose run --rm analysis-env uv run python -m pytest
@@ -75,15 +75,15 @@ If you use plain `uv run pytest` and you get `ModuleNotFoundError: No module nam
 
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup and instructions on changing the analysis.
+See [`CONTRIBUTING.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/CONTRIBUTING.md) for setup and instructions on changing the analysis.
 
 ## Dependencies
 
-Docker with Docker Compose is required. The container includes Quarto and the Python version selected by [`.python-version`](.python-version); Python packages, including [pytest](https://docs.pytest.org/) for the unit tests, are specified in [`pyproject.toml`](pyproject.toml) and locked in [`uv.lock`](uv.lock). You do not need to install Python, uv, or Quarto on your computer.
+Docker with Docker Compose is required. The container includes Quarto and the Python version selected by [`.python-version`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/.python-version); Python packages, including [pytest](https://docs.pytest.org/) for the unit tests, are specified in [`pyproject.toml`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/pyproject.toml) and locked in [`uv.lock`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/uv.lock). You do not need to install Python, uv, or Quarto on your computer.
 
 ## AI use
 
-We used [ChatGPT](https://chatgpt.com/) GPT-6 to resolve Git-related merge conflicts, explain error messages and other code-related issues, and assist with writing and debugging code for our analysis. We used [DeepSeek](https://www.deepseek.com/en/) 4.1 Flash to draft and revise the repository documentation, specifically [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`LICENSE.md`](LICENSE.md); DeepSeek was not used in the data analysis. In addition, we used Gemini for checking grammars and documentations. All AI-generated changes were reviewed, tested, and edited by the authors, who take full responsibility for the content of this repository.
+We used [ChatGPT](https://chatgpt.com/) GPT-6 to resolve Git-related merge conflicts, explain error messages and other code-related issues, and assist with writing and debugging code for our analysis. We used [DeepSeek](https://www.deepseek.com/en/) 4.1 Flash to draft and revise the repository documentation, specifically [`CONTRIBUTING.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/CONTRIBUTING.md) and [`LICENSE.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/LICENSE.md); DeepSeek was not used in the data analysis. In addition, we used Gemini for checking grammars and documentations. All AI-generated changes were reviewed, tested, and edited by the authors, who take full responsibility for the content of this repository.
 
 Example prompts:
 
@@ -94,9 +94,9 @@ Example prompts:
 
 ## License
 
-The analysis report is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and the software code is licensed under the [MIT License](LICENSE.md). See [`LICENSE.md`](LICENSE.md) for the full terms.
+The analysis report is licensed under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/), and the software code is licensed under the [MIT License](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/LICENSE.md). See [`LICENSE.md`](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/blob/main/LICENSE.md) for the full terms.
 
 ## References
 
 - mkhoirulmustaqim. (n.d.). *Student Depression Detection Dataset* [Data set]. Kaggle. [Dataset page](https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset).
-- Additional research, software, and AI references are listed at the end of the [published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/).
+- Additional research, software, and AI references are listed at the end of the [published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/reports/Student_Depression_Analysis.html).
