@@ -16,7 +16,7 @@ On the held-out test set, logistic regression achieved an accuracy of 0.971, pre
 
 ## Report
 
-Read the [published HTML report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/) or open the [PDF report](reports/Student_Depression_Analysis.pdf). The editable [Quarto source](reports/Student_Depression_Analysis.qmd) is also available.
+Read the [published HTML report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/). The editable [Quarto source](reports/Student_Depression_Analysis.qmd) is also available. The optional PDF is generated when you run `make all`.
 
 ## Usage
 
@@ -99,4 +99,4 @@ The analysis report is licensed under [CC BY-NC-ND 4.0](https://creativecommons.
 ## References
 
 - mkhoirulmustaqim. (n.d.). *Student Depression Detection Dataset* [Data set]. Kaggle. [Dataset page](https://www.kaggle.com/datasets/mkhoirulmustaqim/student-depression-detection-dataset).
-- Additional research, software, and AI references are listed in the [analysis report](reports/Student_Depression_Analysis.html).
+- Additional research, software, and AI references are listed at the end of the [published analysis report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-24-Predicting-Student-Depression/).

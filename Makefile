@@ -82,3 +82,5 @@ clean:
 	rm -rf data/raw data/processed
 	rm -rf results/figures results/tables results/models
 	rm -rf $(REPORT).html $(REPORT).pdf $(REPORT)_files
+	rm -rf .quarto .pytest_cache __pycache__ scripts/__pycache__ src/__pycache__ tests/__pycache__
+	rm -f reports/*.quarto_ipynb
