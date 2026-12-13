@@ -3,6 +3,10 @@
 /.quarto/
 /_site/
 /data/
+/results/
+/reports/*.html
+/reports/*.pdf
+/reports/*_files/
+/.pytest_cache/
+**/__pycache__/
 **/*.quarto_ipynb
-src/__pycache__/
-tests/__pycache__/
