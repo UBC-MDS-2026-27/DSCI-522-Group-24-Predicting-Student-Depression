@@ -62,5 +62,14 @@
   ([#2](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2),
   [Makefile](Makefile), [docs/index.html](docs/index.html))
 
+- **Peer review (NexoDu, Milestone 3), point 3:** "the reported odds ratios don't
+  directly compare the 'Good' and 'Critical' categories for the students. I would
+  suggest calculating the odds ratio using the difference between the two
+  coefficients." The report now gives one odds ratio for "Critical" against "Good"
+  health, calculated from the difference between the two coefficients, in place of two
+  separate odds ratios. It also explains why the ratio is so extreme.
+  ([Peer review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2#issuecomment-7609363606),
+  [report source](reports/Student_Depression_Analysis.qmd))
+
 ## Fixed - 2026-12-09 by Isaac Wuu
 - **TA, Milestone 2:** The README lacked clear instructions on preparing raw data, processing it, and running the analysis in the container with exact commands. Replaced the manual script list with a clear description of each pipeline stage and designated data/output folders, plus exact `docker compose run --rm analysis-env` commands (`make all`, `make clean`, and `pytest`). ([#PR_NUMBER](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/PR_NUMBER))

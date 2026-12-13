@@ -59,6 +59,11 @@ n_missed_pct = 100 * n_false_negatives / (n_false_negatives + int(confusion_matr
 min_coef = coefficients["Coefficient"].min()
 max_coef = coefficients["Coefficient"].max()
 
+# odds ratio comparing "Critical" directly with "Good" health
+good_coef = coefficients.loc["categorical__Health_condition_Good", "Coefficient"]
+critical_coef = coefficients.loc["categorical__Health_condition_Critical", "Coefficient"]
+critical_vs_good_or = np.exp(critical_coef - good_coef)
+
 # individual coefficients quoted in the result discussion
 single_coef = coefficients.loc["categorical__Relationship_status_Single", "Coefficient"]
 relationship_coef = coefficients.loc[
@@ -194,7 +199,7 @@ coefficients.reset_index().round(2)
 
 Beyond the overall accuracy, the more substantive question is which variables are associated with the depression label. Read in descending order of magnitude, @tbl-coefficients points to four groups of predictors.
 
-Health condition is by far the strongest. All four health categories were retained in the encoded model, so their coefficients are contrasts against the average of the four rather than against a single omitted reference level. The contrast between "Good" and "Critical" health is therefore enormous: the fitted coefficient of `{python} f"{min_coef:.2f}"` for "Good" and `{python} f"{max_coef:+.2f}"` for "Critical" imply odds ratios of roughly `{python} f"{np.exp(min_coef):.3f}"` and `{python} f"{np.exp(max_coef):,.0f}"`. This is far larger than any other effect in the model and, as discussed below, is almost certainly an artifact of how the label and this feature were measured.
+Health condition is by far the strongest. All four health categories were retained in the encoded model, so their coefficients are contrasts against the average of the four rather than against a single omitted reference level. To compare "Critical" with "Good" health directly, we take the difference between their coefficients, `{python} f"{critical_coef:.2f}"` and `{python} f"{good_coef:.2f}"`, which is `{python} f"{critical_coef - good_coef:.2f}"`. Exponentiating this difference gives an odds ratio of about `{python} f"{critical_vs_good_or / 1e6:.1f}"` million: holding the other predictors constant, the model estimates the odds of a "Yes" label to be that many times higher for a student in "Critical" health than for one in "Good" health. The ratio is this extreme because the two categories separate the labels perfectly in the training data, so its exact size should not be taken literally. This is far larger than any other effect in the model and, as discussed below, is almost certainly an artifact of how the label and this feature were measured.
 
 Relationship status is the next most influential variable: being single carries a positive coefficient of `{python} f"{single_coef:.2f}"`, whereas being in a relationship carries a negative coefficient of `{python} f"{relationship_coef:.2f}"`. Marital status follows the same direction, with "Unmarried" positive (`{python} f"{unmarried_coef:.2f}"`) and "Married" negative (`{python} f"{married_coef:.2f}"`), and family background contributes a further negative association for students from the "Rich class" (`{python} f"{rich_coef:.2f}"`). Having no friend circle is the remaining categorical signal in the table, with a coefficient of `{python} f"{no_friends_coef:.2f}"`, i.e. an odds ratio of about `{python} f"{no_friends_or:.2f}"`.
 
