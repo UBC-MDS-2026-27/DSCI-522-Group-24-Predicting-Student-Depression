@@ -135,6 +135,8 @@ Following the train-test split, we conduct exploratory data analysis exclusively
 
 Next, we examine the distributions of numeric data and categorical features. @tbl-description-numeric-train-df summarizes the numerical features, and @tbl-description-categoric-train-df summarizes the categorical features.
 
+The numerical summary includes `Cost_without_study`, which we interpret as reported costs excluding study-related expenses. The dataset documentation does not specify which expenses are included, the currency, or the reporting period, so these values are presented in the dataset's unspecified units and should not be read as monthly or annual costs.
+
 ```{python}
 #| label: tbl-description-numeric-train-df
 #| tbl-cap: "Description of numerical features"

@@ -73,3 +73,12 @@
 
 ## Fixed - 2026-12-09 by Isaac Wuu
 - **TA, Milestone 2:** The README lacked clear instructions on preparing raw data, processing it, and running the analysis in the container with exact commands. Replaced the manual script list with a clear description of each pipeline stage and designated data/output folders, plus exact `docker compose run --rm analysis-env` commands (`make all`, `make clean`, and `pytest`). ([#83](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression/pull/83))
+
+## Fixed - 2026-12-13 by Isaac Wu
+
+- **Peer review (NexoDu, point 4):** The numeric summary table did not explain
+  `Cost_without_study` or identify its measurement units. Added a note beside the
+  table explaining our interpretation as reported costs excluding study-related
+  expenses and clarifying that the source does not specify expense coverage,
+  currency, or reporting period. ([Peer review](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/2#issuecomment-7609363606),
+  [report source](reports/Student_Depression_Analysis.qmd#L138))
