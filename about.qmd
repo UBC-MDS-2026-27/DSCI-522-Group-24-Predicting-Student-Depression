@@ -17,7 +17,7 @@ TODO: Quinn writes a few sentences here in their own words.
 
 ## [Ankit Chhikara](https://github.com/ankitchhikara13)
 
-I am a UBC MDS student and previously worked as a software engineer at Telstra, an Australian telecom company. I joined as a graduate and moved from backend engineering to architecting data and ML platforms, where I worked on building the Datacore framework on Azure. I also developed MLOps infrastructure as part of a collaboration between Telstra and Quantium.
+I am a UBC MDS student and previously worked as a software engineer at Telstra, an Australian telecom company. I joined as a graduate and moved from backend engineering to architecting data and ML platforms, where I worked on building the Datacore framework on Azure. I also developed MLOps infrastructure as part of a collaboration between Telstra and Quantium. I want to transition to senior machine learning/ AI engineer, and the Master of Data Science is helping me close the gap to that role. In the future, I hope to become an AI lead.
 
 ## [Shrey Mudgal](https://github.com/samflynn)
 
