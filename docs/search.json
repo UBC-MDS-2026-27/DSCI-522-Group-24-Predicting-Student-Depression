@@ -1,0 +1,156 @@
+[
+  {
+    "objectID": "reports/Student_Depression_Analysis.html",
+    "href": "reports/Student_Depression_Analysis.html",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "",
+    "text": "To summarize, this study analyzes the Student Depression Dataset - comprising 4,464 student records across 12 demographic, socioeconomic, academic, and personal well-being features - to identify key risk factors and predict depression status. Following data cleaning and an 80/20 train-test split to prevent data leakage, exploratory data analysis revealed an imbalanced target distribution alongside noticeable distributional shifts across academic and personal indicators such as CGPA and health status. Using a leak-free preprocessing pipeline evaluated via 5-fold stratified cross-validation, a logistic regression classifier achieved 97.1% accuracy (0.961 precision, 0.929 recall, and a 0.945 F1-score) on the held-out test set, substantially outperforming the 73.1% majority-class baseline. Model coefficients identified personal health condition as the strongest predictor—with critical health elevating depression risk and good health reducing it—followed by relationship status, marital status, family background, and social circle, highlighting the importance of prioritizing recall in future iterations to ensure at-risk students are reliably identified.\nTwo caveats temper these results. First, one predictor is nearly deterministic of the label in this sample: every student in the “Critical” health-condition category was labeled as depressed and every student in the “Good” category was labeled as not depressed, so the model may be recovering how the label was constructed rather than a genuinely independent signal, and its performance would likely drop where health ratings are collected separately from the depression label. Second, the held-out test set was drawn from the same single-institution survey as the training data, so these findings describe this dataset rather than student populations at large."
+  },
+  {
+    "objectID": "reports/Student_Depression_Analysis.html#overview-of-analytical-workflow",
+    "href": "reports/Student_Depression_Analysis.html#overview-of-analytical-workflow",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "3.1 Overview of Analytical Workflow",
+    "text": "3.1 Overview of Analytical Workflow\n\nData Acquisition (data/raw/): Download the raw CSV dataset from its source URL and save an unmodified copy to ../data/raw/Student_Depression_Dataset.csv.\nData Wrangling & Cleaning (data/processed/): Standardize column names, verify data types, check for missing values or duplicate rows, encode the binary target variable (Depression: Yes \\(\\rightarrow 1\\), No \\(\\rightarrow 0\\)), and export the cleaned dataset to ../data/processed/student_depression_clean.csv.\nTrain-Test Split (The Golden Rule): Partition the dataset into an 80% training set (\\(n = 3\\,571\\)) and a 20% held-out test set (\\(n = 893\\)) prior to conducting any exploratory data analysis, summary statistics, or feature transformations. The test set remains strictly untouched until final model evaluation.\nExploratory Data Analysis (Training Set Only): Compute summary statistics and generate Altair visualizations on the training set to inspect class balance, numerical feature skewness, and depression rates across categorical subgroups.\nModel Training, Cross-Validation, and Evaluation: Build a scikit-learn ColumnTransformer preprocessing pipeline inside Pipeline objects to avoid validation leakage, compare a logistic regression classifier against a majority-class baseline via 5-fold stratified cross-validation, and evaluate the top-performing model on the held-out test set. All modeling is implemented with the scikit-learn library (Pedregosa et al. 2011)."
+  },
+  {
+    "objectID": "reports/Student_Depression_Analysis.html#model-selection-and-evaluation-metrics",
+    "href": "reports/Student_Depression_Analysis.html#model-selection-and-evaluation-metrics",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "3.2 Model Selection and Evaluation Metrics",
+    "text": "3.2 Model Selection and Evaluation Metrics\n\nDummy Classifier (most frequent class): Serves as a naive baseline predicting the majority class (No) for every student.\nLogistic Regression (Standard): Models the log-odds of depression as a linear combination of standardized numerical features and encoded categorical indicators, offering direct interpretability via odds ratios."
+  },
+  {
+    "objectID": "reports/Student_Depression_Analysis.html#data-distribution-of-numeric-variables-grouped-by-depression-status",
+    "href": "reports/Student_Depression_Analysis.html#data-distribution-of-numeric-variables-grouped-by-depression-status",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "5.1 Data Distribution of Numeric Variables Grouped by Depression Status",
+    "text": "5.1 Data Distribution of Numeric Variables Grouped by Depression Status\n\n\n\n\n\n\nFigure 2: Distribution of numeric variables\n\n\n\nFigure 2 shows the distribution of each numeric variable grouped by depression status. The distribution of CGPA appears to differ by depression status."
+  },
+  {
+    "objectID": "reports/Student_Depression_Analysis.html#data-distribution-of-categorical-variables-grouped-by-depression-status",
+    "href": "reports/Student_Depression_Analysis.html#data-distribution-of-categorical-variables-grouped-by-depression-status",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "5.2 Data Distribution of Categorical Variables Grouped by Depression Status",
+    "text": "5.2 Data Distribution of Categorical Variables Grouped by Depression Status\n\n\n\n\n\n\nFigure 3: Distribution of categorical variables\n\n\n\nFigure 3 shows the distribution of each categorical variable grouped by depression status. The health-condition, marital-status, and relationship-status categories appear to be associated with depression in this dataset."
+  },
+  {
+    "objectID": "reports/Student_Depression_Analysis.html#which-variables-correlate-with-student-depression",
+    "href": "reports/Student_Depression_Analysis.html#which-variables-correlate-with-student-depression",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "8.1 Which Variables Correlate with Student Depression",
+    "text": "8.1 Which Variables Correlate with Student Depression\nBeyond the overall accuracy, the more substantive question is which variables are associated with the depression label. Read in descending order of magnitude, Table 6 points to four groups of predictors.\nHealth condition is by far the strongest. All four health categories were retained in the encoded model, so their coefficients are contrasts against the average of the four rather than against a single omitted reference level. To compare “Critical” with “Good” health directly, we take the difference between their coefficients, 8.92 and -6.18, which is 15.10. Exponentiating this difference gives an odds ratio of about 3.6 million: holding the other predictors constant, the model estimates the odds of a “Yes” label to be that many times higher for a student in “Critical” health than for one in “Good” health. The ratio is this extreme because the two categories separate the labels perfectly in the training data, so its exact size should not be taken literally. This is far larger than any other effect in the model and, as discussed below, is almost certainly an artifact of how the label and this feature were measured.\nRelationship status is the next most influential variable: being single carries a positive coefficient of 2.66, whereas being in a relationship carries a negative coefficient of -2.16. Marital status follows the same direction, with “Unmarried” positive (1.50) and “Married” negative (-1.47), and family background contributes a further negative association for students from the “Rich class” (-1.40). Having no friend circle is the remaining categorical signal in the table, with a coefficient of 0.76, i.e. an odds ratio of about 2.14.\nThe numerical and geographic variables (age, current semester, CGPA, cost of studies, and home division) do not appear among the ten largest coefficients in either direction. That does not prove they are unrelated to depression, but their contribution to this linear model is smaller than the social and health variables above. Note also that the numeric features were standardized while the categorical indicators were not, so coefficient magnitudes are directly comparable only within the categorical features; the ranking across the two blocks should be read as indicative rather than exact."
+  },
+  {
+    "objectID": "reports/Student_Depression_Analysis.html#limitations-and-implications",
+    "href": "reports/Student_Depression_Analysis.html#limitations-and-implications",
+    "title": "Predicting Student Depression Using Demographic, Academic, and Well-Being Factors",
+    "section": "8.2 Limitations and implications",
+    "text": "8.2 Limitations and implications\nIn the training data, every record in the “Critical” health-condition category was labeled “Yes” for depression, and every record in the “Good” category was labeled “No.” This close alignment may help explain why logistic regression achieved a test F1 score of 0.945. Our interpretation assumes that health condition was measured independently of the depression label and would be available at prediction time. If the health-condition rating incorporated information used to assign the depression label, the reported score could overstate performance in settings where that information is unavailable.\nThe held-out test set came from the same dataset as the training set, so we do not know how well the model would perform at other institutions. The model’s recall of 0.929 also means it missed about 7% of test records labeled “Yes.” A next step would be to evaluate the model on a deeper level and look at whether a different decision improves the recall while keeping false positives at a lower rate than the results originally showed.\nTaken together, these limitations bound the answer to our research question. The features in this survey can predict the recorded depression label accurately within this dataset, but the health-condition result in particular should be read as an association in these data rather than evidence that poor health independently causes depression or can alone predict it in a new population."
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "Authors: Isaac Wu, Quinn Scheider, Ankit Chhikara, and Shrey Mudgal\nCourse project for DSCI 522 (Reproducible and Trustworthy Data Science Workflows) in the Master of Data Science program at the University of British Columbia.\n\n\nThis project explores student depression using the Student Depression Detection Dataset. It contains 4,464 student records, 12 predictor variables covering demographic, socioeconomic, academic, relationship, and health information, and a binary Depression outcome (Yes or No).\nResearch question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features predict the depression label recorded in this survey dataset? We investigate this by exploring the data and comparing logistic regression with a majority-class baseline, using an 80/20 stratified train-test split (random seed 42) and five-fold stratified cross-validation on the training data. Our goal is to evaluate prediction of the dataset’s labels and examine associated features, not to diagnose depression.\nOn the held-out test set, logistic regression achieved an accuracy of 0.971, precision of 0.961, recall of 0.929, and F1 score of 0.945. The majority-class baseline achieved an accuracy of 0.731. These results apply to this dataset and split and do not establish that the model generalizes to other student populations.\nLimitations: Health-condition categories are strongly associated with the depression labels in this dataset and may inflate model performance. This possible source of target leakage warrants further investigation. This model is for an academic project only and must not be used to diagnose depression or make decisions about an individual’s care.\n\n\n\nThe project website shows this README, the report, and a page about the team. Read the report as a web page or as a PDF. The editable Quarto source is also available.\n\n\n\nWe run the analysis in a Docker container so that users share the same software and package versions. The image is published on Docker Hub.\n\n\nInstall and launch Docker, then clone this repository and move into its root directory:\ngit clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression.git\ncd DSCI-522-Group-24-Predicting-Student-Depression\nIf you do not already have an Ed25519 SSH key, make one before running Docker Compose. Press Enter at each prompt to accept the defaults:\nssh-keygen -t ed25519\nWithout this key, Docker may create a folder named ~/.ssh/id_ed25519.pub, and SSH access to the container will fail. If that happens, stop Compose and confirm that this path is an accidentally created empty folder, not a key file. Remove the folder with rmdir ~/.ssh/id_ed25519.pub on macOS/Linux or Remove-Item \"$HOME\\.ssh\\id_ed25519.pub\" in PowerShell, then create the key and retry.\nDownload the project image:\ndocker compose pull\n\n\n\nAll analysis commands run inside the Docker container from the repository root using docker compose run --rm analysis-env, which starts a temporary container with the project environment and removes it when finished.\nThe automated Makefile pipeline runs five stages in order. First, it downloads the raw dataset into data/raw/Student_Depression_Dataset.csv. Second, it validates the raw data and writes an 80/20 stratified training and test split to data/processed/depression_train.csv and data/processed/depression_test.csv. Third, it runs exploratory data analysis on the training split, saving figures to results/figures/ and summary tables to results/tables/. Fourth, it fits and cross-validates the classifiers, saving the fitted models to results/models/depression_classifier.pickle and model tables to results/tables/, then evaluates them on the test split. Finally, it builds the project website in docs/, including the HTML and PDF versions of the report in docs/reports/.\nTo run the entire analysis pipeline, from downloading the raw data to building the website, run:\ndocker compose run --rm analysis-env make all\nTo remove all generated data, figures, tables, models, and the website in docs/ so you can rerun the pipeline from scratch, run:\ndocker compose run --rm analysis-env make clean\n\n\n\n\nThe functions in src/ are unit tested in tests/ with pytest. Run the tests from the repository root with python -m, so that Python can find the src package:\ndocker compose run --rm analysis-env uv run python -m pytest\nIf you use plain uv run pytest and you get ModuleNotFoundError: No module named 'src', it is because it does not add the repository root to Python’s path.\n\n\n\nSee CONTRIBUTING.md for setup and instructions on changing the analysis.\n\n\n\nDocker with Docker Compose is required. The container includes Quarto and the Python version selected by .python-version; Python packages, including pytest for the unit tests, are specified in pyproject.toml and locked in uv.lock. You do not need to install Python, uv, or Quarto on your computer.\n\n\n\nWe used ChatGPT GPT-6 to resolve Git-related merge conflicts, explain error messages and other code-related issues, and assist with writing and debugging code for our analysis. We used DeepSeek 4.1 Flash to draft and revise the repository documentation, specifically CONTRIBUTING.md and LICENSE.md; DeepSeek was not used in the data analysis. In addition, we used Gemini for checking grammars and documentations. All AI-generated changes were reviewed, tested, and edited by the authors, who take full responsibility for the content of this repository.\nExample prompts:\n\n“Are there any remaining issues with the YAML header, Python setup chunk, or citations?”\n“What does git pull --ff-only do, and when should I use it?”\n“I have started my work, i already created a branch locally and i have edited the code of conduct .md file. However, i did a merging on the comment regarding the report. Do i need to pull again since there might be changes when i want to push, What do you advice just to avoid merge conflicts.”\n“Instead of me saying almost always 3, can i use proportion, then the 2 charts in the middle of my plot is shifted, anything wrong with my code?”\n\n\n\n\nThe analysis report is licensed under CC BY-NC-ND 4.0, and the software code is licensed under the MIT License. See LICENSE.md for the full terms.\n\n\n\n\nmkhoirulmustaqim. (n.d.). Student Depression Detection Dataset [Data set]. Kaggle. Dataset page.\nAdditional research, software, and AI references are listed at the end of the published analysis report."
+  },
+  {
+    "objectID": "index.html#about",
+    "href": "index.html#about",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "This project explores student depression using the Student Depression Detection Dataset. It contains 4,464 student records, 12 predictor variables covering demographic, socioeconomic, academic, relationship, and health information, and a binary Depression outcome (Yes or No).\nResearch question: To what extent can demographic, socioeconomic, academic, and self-reported well-being features predict the depression label recorded in this survey dataset? We investigate this by exploring the data and comparing logistic regression with a majority-class baseline, using an 80/20 stratified train-test split (random seed 42) and five-fold stratified cross-validation on the training data. Our goal is to evaluate prediction of the dataset’s labels and examine associated features, not to diagnose depression.\nOn the held-out test set, logistic regression achieved an accuracy of 0.971, precision of 0.961, recall of 0.929, and F1 score of 0.945. The majority-class baseline achieved an accuracy of 0.731. These results apply to this dataset and split and do not establish that the model generalizes to other student populations.\nLimitations: Health-condition categories are strongly associated with the depression labels in this dataset and may inflate model performance. This possible source of target leakage warrants further investigation. This model is for an academic project only and must not be used to diagnose depression or make decisions about an individual’s care."
+  },
+  {
+    "objectID": "index.html#website-and-report",
+    "href": "index.html#website-and-report",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "The project website shows this README, the report, and a page about the team. Read the report as a web page or as a PDF. The editable Quarto source is also available."
+  },
+  {
+    "objectID": "index.html#usage",
+    "href": "index.html#usage",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "We run the analysis in a Docker container so that users share the same software and package versions. The image is published on Docker Hub.\n\n\nInstall and launch Docker, then clone this repository and move into its root directory:\ngit clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression.git\ncd DSCI-522-Group-24-Predicting-Student-Depression\nIf you do not already have an Ed25519 SSH key, make one before running Docker Compose. Press Enter at each prompt to accept the defaults:\nssh-keygen -t ed25519\nWithout this key, Docker may create a folder named ~/.ssh/id_ed25519.pub, and SSH access to the container will fail. If that happens, stop Compose and confirm that this path is an accidentally created empty folder, not a key file. Remove the folder with rmdir ~/.ssh/id_ed25519.pub on macOS/Linux or Remove-Item \"$HOME\\.ssh\\id_ed25519.pub\" in PowerShell, then create the key and retry.\nDownload the project image:\ndocker compose pull\n\n\n\nAll analysis commands run inside the Docker container from the repository root using docker compose run --rm analysis-env, which starts a temporary container with the project environment and removes it when finished.\nThe automated Makefile pipeline runs five stages in order. First, it downloads the raw dataset into data/raw/Student_Depression_Dataset.csv. Second, it validates the raw data and writes an 80/20 stratified training and test split to data/processed/depression_train.csv and data/processed/depression_test.csv. Third, it runs exploratory data analysis on the training split, saving figures to results/figures/ and summary tables to results/tables/. Fourth, it fits and cross-validates the classifiers, saving the fitted models to results/models/depression_classifier.pickle and model tables to results/tables/, then evaluates them on the test split. Finally, it builds the project website in docs/, including the HTML and PDF versions of the report in docs/reports/.\nTo run the entire analysis pipeline, from downloading the raw data to building the website, run:\ndocker compose run --rm analysis-env make all\nTo remove all generated data, figures, tables, models, and the website in docs/ so you can rerun the pipeline from scratch, run:\ndocker compose run --rm analysis-env make clean"
+  },
+  {
+    "objectID": "index.html#tests",
+    "href": "index.html#tests",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "The functions in src/ are unit tested in tests/ with pytest. Run the tests from the repository root with python -m, so that Python can find the src package:\ndocker compose run --rm analysis-env uv run python -m pytest\nIf you use plain uv run pytest and you get ModuleNotFoundError: No module named 'src', it is because it does not add the repository root to Python’s path."
+  },
+  {
+    "objectID": "index.html#contributing",
+    "href": "index.html#contributing",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "See CONTRIBUTING.md for setup and instructions on changing the analysis."
+  },
+  {
+    "objectID": "index.html#dependencies",
+    "href": "index.html#dependencies",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "Docker with Docker Compose is required. The container includes Quarto and the Python version selected by .python-version; Python packages, including pytest for the unit tests, are specified in pyproject.toml and locked in uv.lock. You do not need to install Python, uv, or Quarto on your computer."
+  },
+  {
+    "objectID": "index.html#ai-use",
+    "href": "index.html#ai-use",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "We used ChatGPT GPT-6 to resolve Git-related merge conflicts, explain error messages and other code-related issues, and assist with writing and debugging code for our analysis. We used DeepSeek 4.1 Flash to draft and revise the repository documentation, specifically CONTRIBUTING.md and LICENSE.md; DeepSeek was not used in the data analysis. In addition, we used Gemini for checking grammars and documentations. All AI-generated changes were reviewed, tested, and edited by the authors, who take full responsibility for the content of this repository.\nExample prompts:\n\n“Are there any remaining issues with the YAML header, Python setup chunk, or citations?”\n“What does git pull --ff-only do, and when should I use it?”\n“I have started my work, i already created a branch locally and i have edited the code of conduct .md file. However, i did a merging on the comment regarding the report. Do i need to pull again since there might be changes when i want to push, What do you advice just to avoid merge conflicts.”\n“Instead of me saying almost always 3, can i use proportion, then the 2 charts in the middle of my plot is shifted, anything wrong with my code?”"
+  },
+  {
+    "objectID": "index.html#license",
+    "href": "index.html#license",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "The analysis report is licensed under CC BY-NC-ND 4.0, and the software code is licensed under the MIT License. See LICENSE.md for the full terms."
+  },
+  {
+    "objectID": "index.html#references",
+    "href": "index.html#references",
+    "title": "Predicting Student Depression",
+    "section": "",
+    "text": "mkhoirulmustaqim. (n.d.). Student Depression Detection Dataset [Data set]. Kaggle. Dataset page.\nAdditional research, software, and AI references are listed at the end of the published analysis report."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About the team",
+    "section": "",
+    "text": "We are students in the Master of Data Science program at the University of British Columbia. We made this project for DSCI 522 (Reproducible and Trustworthy Data Science Workflows)."
+  },
+  {
+    "objectID": "about.html#isaac-wu",
+    "href": "about.html#isaac-wu",
+    "title": "About the team",
+    "section": "Isaac Wu",
+    "text": "Isaac Wu\nData science turns messy, overwhelming information into clear, actionable decisions—almost like solving a real-world puzzle with code and math. I love that it combines technical problem-solving with human storytelling, allowing me to uncover hidden patterns and explain why they matter. Ultimately, it gives me the tools to build smarter solutions that create a measurable impact across any industry."
+  },
+  {
+    "objectID": "about.html#quinn-scheider",
+    "href": "about.html#quinn-scheider",
+    "title": "About the team",
+    "section": "Quinn Scheider",
+    "text": "Quinn Scheider\nData Science gives me the opportunity to analyze large datasets and apply complex statistical theories to uncover meaningful insights. Beyond just gathering this information, I enjoy organizing and presenting it in a clear, actionable way so stakeholders can make confident, data-driven decisions that are based off of my own results and insights."
+  },
+  {
+    "objectID": "about.html#ankit-chhikara",
+    "href": "about.html#ankit-chhikara",
+    "title": "About the team",
+    "section": "Ankit Chhikara",
+    "text": "Ankit Chhikara\nData science lets me build on my software engineering background and turn data into systems that people can rely on. At Telstra, I moved from backend engineering to architecting data and ML platforms, and I enjoy connecting that engineering work with the statistics and modelling behind it. Ultimately, it is helping me grow into a senior machine learning/AI engineer and, in the future, an AI lead."
+  },
+  {
+    "objectID": "about.html#shrey-mudgal",
+    "href": "about.html#shrey-mudgal",
+    "title": "About the team",
+    "section": "Shrey Mudgal",
+    "text": "Shrey Mudgal\nData science lets me turn raw, chaotic datasets into stories that actually drive decisions, it’s equal parts detective work and translation. I love the puzzle of digging through numbers with statistics and code to find patterns no one else noticed, then shaping those findings into a narrative people can act on. In the end, it gives me the chance to build smarter, evidence-backed solutions that make a real, measurable difference."
+  }
+]

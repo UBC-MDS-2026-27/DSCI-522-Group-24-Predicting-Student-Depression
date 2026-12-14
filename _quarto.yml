@@ -1,6 +1,25 @@
 project:
+  type: website
+  output-dir: docs
   render:
-    - reports/*.qmd
+    - index.qmd
+    - about.qmd
+    - reports/Student_Depression_Analysis.qmd
+
+website:
+  title: "Predicting Student Depression"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: reports/Student_Depression_Analysis.qmd
+        text: Report
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/UBC-MDS-2026-27/DSCI-522-Group-24-Predicting-Student-Depression
+        aria-label: GitHub repository
 
 format:
   html:
@@ -10,6 +29,5 @@ format:
     number-sections: true
     code-fold: false
     theme: cosmo
-    format-links: false
   typst:
     fig-format: png

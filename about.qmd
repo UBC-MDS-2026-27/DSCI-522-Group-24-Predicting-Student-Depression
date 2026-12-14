@@ -1,0 +1,24 @@
+---
+title: "About the team"
+format:
+  html:
+    number-sections: false
+---
+
+We are students in the Master of Data Science program at the University of British Columbia. We made this project for DSCI 522 (Reproducible and Trustworthy Data Science Workflows).
+
+## [Isaac Wu](https://github.com/waiwai9943)
+
+Data science turns messy, overwhelming information into clear, actionable decisions—almost like solving a real-world puzzle with code and math. I love that it combines technical problem-solving with human storytelling, allowing me to uncover hidden patterns and explain why they matter. Ultimately, it gives me the tools to build smarter solutions that create a measurable impact across any industry.
+
+## [Quinn Scheider](https://github.com/PuppyEars)
+
+Data Science gives me the opportunity to analyze large datasets and apply complex statistical theories to uncover meaningful insights. Beyond just gathering this information, I enjoy organizing and presenting it in a clear, actionable way so stakeholders can make confident, data-driven decisions that are based off of my own results and insights.
+
+## [Ankit Chhikara](https://github.com/ankitchhikara13)
+
+Data science lets me build on my software engineering background and turn data into systems that people can rely on. At Telstra, I moved from backend engineering to architecting data and ML platforms, and I enjoy connecting that engineering work with the statistics and modelling behind it. Ultimately, it is helping me grow into a senior machine learning/AI engineer and, in the future, an AI lead.
+
+## [Shrey Mudgal](https://github.com/samflynn)
+
+Data science lets me turn raw, chaotic datasets into stories that actually drive decisions, it’s equal parts detective work and translation. I love the puzzle of digging through numbers with statistics and code to find patterns no one else noticed, then shaping those findings into a narrative people can act on. In the end, it gives me the chance to build smarter, evidence-backed solutions that make a real, measurable difference.

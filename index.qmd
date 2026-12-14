@@ -1,0 +1,7 @@
+---
+format:
+  html:
+    number-sections: false
+---
+
+{{< include README.md >}}
